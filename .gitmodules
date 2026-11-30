@@ -1,0 +1,3 @@
+[submodule "ccgs"]
+	path = ccgs
+	url = git@github.com:cdmstrong/Claude-Code-Game-Studios.git
