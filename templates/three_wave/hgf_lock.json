@@ -1,0 +1,10 @@
+{
+  "frameworkVersion": "0.1.0",
+  "renderers": [
+    "render-three",
+    "ui-react"
+  ],
+  "syncedAt": "2026-11-29",
+  "frameworkHash": "7f28e641f48ce2f7",
+  "source": "h5-game-factory/framework/hgf"
+}

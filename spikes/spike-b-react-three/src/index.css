@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+/**
+ * Tailwind 4 的 token 写法：CSS 变量即设计系统。
+ *
+ * 工厂层面这张表要变成 `theme/tokens.css`，
+ * 每套皮肤只换这里的值，组件里不出现任何具体色值。
+ */
+@theme {
+    --color-hgf-bg: #0d1117;
+    --color-hgf-panel: #131b26;
+    --color-hgf-border: #54c2f0;
+    --color-hgf-text: #e7eef8;
+    --color-hgf-dim: #8fa3bb;
+    --color-hgf-accent: #54c2f0;
+    --color-hgf-good: #63d68b;
+
+    --font-hgf: 'Noto Sans SC', system-ui, sans-serif;
+
+    --radius-hgf: 14px;
+}
+
+@font-face {
+    font-family: 'Noto Sans SC';
+    src: url('/fonts/NotoSansSC-Regular.otf') format('opentype');
+    font-weight: 400;
+    font-display: block;
+}
+
+@font-face {
+    font-family: 'Noto Sans SC';
+    src: url('/fonts/NotoSansSC-Bold.otf') format('opentype');
+    font-weight: 700;
+    font-display: block;
+}
+
+html,
+body,
+#root {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--color-hgf-bg);
+    color: var(--color-hgf-text);
+    font-family: var(--font-hgf);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+}
+
+* {
+    box-sizing: border-box;
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Spike A · Phaser 4 + RexUI</title>
+    <style>
+      @font-face {
+        font-family: 'Noto Sans SC';
+        src: url('/fonts/NotoSansSC-Regular.otf') format('opentype');
+        font-weight: 400;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Noto Sans SC';
+        src: url('/fonts/NotoSansSC-Bold.otf') format('opentype');
+        font-weight: 700;
+        font-display: block;
+      }
+      :root {
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      html, body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #10141c;
+        font-family: 'Noto Sans SC', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overscroll-behavior: none;
+      }
+      #game { position: fixed; inset: 0; }
+      #game canvas { display: block; }
+      #hud {
+        position: fixed;
+        left: 0; right: 0; top: 0;
+        padding: calc(6px + var(--safe-top)) 10px 6px;
+        display: flex; gap: 8px; align-items: center;
+        font-size: 12px; color: #9fb0c7;
+        pointer-events: none;
+        font-variant-numeric: tabular-nums;
+      }
+      #hud b { color: #e7eef8; font-weight: 700; }
+      #log {
+        position: fixed;
+        left: 8px; right: 8px; bottom: calc(8px + var(--safe-bottom));
+        max-height: 22vh; overflow: auto;
+        margin: 0; padding: 8px 10px;
+        border-radius: 8px;
+        background: rgba(10, 14, 20, .72);
+        color: #8fe3a8;
+        font: 11px/1.5 ui-monospace, monospace;
+        white-space: pre-wrap;
+        pointer-events: none;
+      }
+      #fail {
+        position: fixed; inset: 0;
+        display: none;
+        padding: 24px;
+        background: #2a0d0d; color: #ffb4b4;
+        font: 13px/1.6 ui-monospace, monospace;
+        white-space: pre-wrap;
+        z-index: 9;
+        overflow: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div id="hud">
+      <span>Spike A</span>
+      <span id="hud-line">ready</span>
+      <span id="hud-fonts">fonts: ?</span>
+    </div>
+    <pre id="log"></pre>
+    <pre id="fail"></pre>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

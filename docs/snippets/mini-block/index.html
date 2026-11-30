@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>3D货运 · 微缩小区 Demo</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #101018; }
+    #app { width: 100vw; height: 100vh; display: block; }
+    #hud {
+      position: fixed; left: 16px; top: 16px; z-index: 10;
+      font: 600 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      color: #f2ede4; background: rgba(21, 24, 48, .82);
+      border: 3px solid #151830; border-radius: 14px; padding: 10px 16px;
+      box-shadow: 0 6px 0 rgba(0,0,0,.35);
+      pointer-events: none;
+    }
+    #hud b { color: #f6cd4b; }
+  </style>
+</head>
+<body>
+  <canvas id="app"></canvas>
+  <div id="hud">
+    <div><b>微缩小区 Demo</b></div>
+    <div>拖拽：旋转视角 · 滚轮：缩放</div>
+    <div>目标：验证「低矮建筑 + 哑光纯色 + 描边 + 阴影」风格</div>
+  </div>
+
+  <script type="importmap">
+  { "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+  </script>
+  <script type="module">
+  import * as THREE from 'three';
+  import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+
+  const canvas = document.getElementById('app');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.NoToneMapping;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#3d1c16');
+  scene.fog = new THREE.Fog('#3d1c16', 65, 130);
+
+  // 参考风格：固定斜俯 + 轨道相机（不做第一人称，只验证小区观感）
+  const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 300);
+  const target = new THREE.Vector3(0, 0.5, -8);
+  let az = 0.15, polar = 0.58, radius = 55;
+  const basePos = new THREE.Vector3();
+  function placeCamera() {
+    camera.position.set(
+      Math.sin(az) * Math.cos(polar) * radius,
+      Math.sin(polar) * radius,
+      -Math.cos(az) * Math.cos(polar) * radius
+    ).add(target);
+    camera.lookAt(target);
+    basePos.copy(camera.position);
+  }
+  placeCamera();
+
+  // ── 灯光：完全照参考 three-dom.html ──
+  scene.add(new THREE.HemisphereLight(0xffd9b0, 0x4a1c14, 1.15));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.22));
+  const dir = new THREE.DirectionalLight(0xfff4e2, 2.6);
+  dir.position.set(-10, 24, 12);
+  dir.castShadow = true;
+  dir.shadow.mapSize.set(2048, 2048);
+  dir.shadow.bias = -0.0006;
+  const sc = dir.shadow.camera;
+  sc.left = -32; sc.right = 32; sc.top = 48; sc.bottom = -48; sc.near = 1; sc.far = 90;
+  dir.target.position.set(0, 0, -12);
+  scene.add(dir, dir.target);
+
+  // ── 反向外壳描边：参考的 ShaderMaterial，屏幕宽度恒定 ──
+  const outlineMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    uniforms: { uThickness: { value: 0.0026 } },
+    vertexShader: `
+      uniform float uThickness;
+      void main() {
+        vec3 n = normal;
+        float len = length(n);
+        n = len < 0.0001 ? vec3(0.0, 1.0, 0.0) : n / len;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        mv.xyz += normalize(normalMatrix * n) * uThickness * (-mv.z);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `void main(){ gl_FragColor = vec4(0.02, 0.014, 0.011, 1.0); }`
+  });
+
+  function solidify(geo, color, opt = {}) {
+    const g = mergeVertices(geo.clone(), 1e-4);
+    g.computeVertexNormals();
+    const mesh = new THREE.Mesh(g, new THREE.MeshPhongMaterial({
+      color, flatShading: true, shininess: 0, specular: 0x000000
+    }));
+    mesh.castShadow = opt.shadow !== false;
+    mesh.receiveShadow = opt.shadow !== false;
+    if (opt.outline !== false) mesh.add(new THREE.Mesh(g, outlineMat));
+    return mesh;
+  }
+  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const C = {
+    road: '#5d362c', line: '#f0ac1e', red: '#e0332a', cream: '#f2e7da',
+    yellow: '#f0b02a', yellowLo: '#c98a12', white: '#f4efe6',
+    olive: '#46502c', metal: '#7d8371', cone: '#f0641e',
+    dark: '#3a2a22', wallA: '#e7c9a0', wallB: '#c98a66', wallC: '#a9b5a0',
+    roofA: '#6a3c2c', roofB: '#4a5740', grass: '#6f8a4a'
+  };
+
+  // ── 地面：小广场 + 一条主街 + 两条支路 ──
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 170),
+    new THREE.MeshPhongMaterial({ color: '#331812', flatShading: true }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.set(0, -0.02, -40);
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // 主街（纵向）
+  const road = solidify(box(10, 0.08, 120), C.road, { outline: false, shadow: false });
+  road.position.set(0, 0, -45);
+  road.receiveShadow = true;
+  scene.add(road);
+  // 支路（横向，两条）
+  for (const z of [-18, -58]) {
+    const cross = solidify(box(60, 0.08, 8), C.road, { outline: false, shadow: false });
+    cross.position.set(0, 0.01, z);
+    cross.receiveShadow = true;
+    scene.add(cross);
+  }
+
+  // 中心线（独立小盒子，避免共面 z-fighting）
+  const lineMat = new THREE.MeshPhongMaterial({ color: C.line, flatShading: true, shininess: 0, specular: 0x000000 });
+  for (let z = 18; z > -110; z -= 4) {
+    const d = new THREE.Mesh(box(0.24, 0.05, 1.7), lineMat);
+    d.position.set(0, 0.07, z);
+    scene.add(d);
+  }
+  for (const z of [-18, -58]) {
+    for (let x = -28; x <= 28; x += 4) {
+      const d = new THREE.Mesh(box(1.7, 0.05, 0.2), lineMat);
+      d.position.set(x, 0.08, z);
+      scene.add(d);
+    }
+  }
+
+  // 人行道 / 路缘
+  for (const sx of [-1, 1]) {
+    const walk = solidify(box(2.2, 0.18, 120), C.cream, { outline: true, shadow: false });
+    walk.position.set(sx * 6.2, 0.06, -45);
+    walk.receiveShadow = true;
+    scene.add(walk);
+    // 红白护栏（参考图的轨道风格），一段一个色块
+    for (let i = 0; i < 22; i += 1) {
+      const b = solidify(box(0.45, 0.7, 4.2), i % 2 ? C.cream : C.red);
+      b.position.set(sx * 7.4, 0.38, 14 - i * 5.3);
+      scene.add(b);
+    }
+  }
+
+  // ── 微缩小区：4 个街坊，每个街坊 3×3 栋小楼，矮、密、齐 ──
+  // 楼 = 底座 + 主体 + 屋顶（坡顶用四棱锥），全部 solidify 描边
+  function house(x, z, w, d, h, wall, roof, idx) {
+    const g = new THREE.Group();
+    const base = solidify(box(w * 1.04, 0.25, d * 1.04), C.dark, { outline: false });
+    base.position.y = 0.12; g.add(base);
+    const body = solidify(box(w, h, d), wall);
+    body.position.y = 0.25 + h / 2; g.add(body);
+    // 小窗：两侧各贴一条深色窗带（独立盒子，不会共面）
+    for (const side of [-1, 1]) {
+      const win = solidify(box(w * 0.66, 0.28, 0.06), C.olive, { outline: false });
+      win.position.set(0, 0.25 + h * 0.62, side * (d / 2 + 0.04));
+      g.add(win);
+    }
+    // 屋顶：低矮四棱锥（金字塔），玩具感
+    const roofGeo = new THREE.ConeGeometry(Math.max(w, d) * 0.72, 1.4, 4);
+    const roofMesh = solidify(roofGeo, roof);
+    roofMesh.rotation.y = Math.PI / 4;
+    roofMesh.position.y = 0.25 + h + 0.7;
+    g.add(roofMesh);
+    // 小烟囱（部分楼）
+    if (idx % 3 === 0) {
+      const chimney = solidify(box(0.32, 1.0, 0.32), C.roofA);
+      chimney.position.set(w * 0.25, 0.25 + h + 1.1, -d * 0.2);
+      g.add(chimney);
+    }
+    g.position.set(x, 0, z);
+    scene.add(g);
+  }
+
+  const blocks = [
+    { cx: -20, cz: -8 }, { cx: 20, cz: -8 },
+    { cx: -20, cz: -48 }, { cx: 20, cz: -48 },
+  ];
+  let k = 0;
+  for (const b of blocks) {
+    for (let ix = -1; ix <= 1; ix += 1) {
+      for (let iz = -1; iz <= 1; iz += 1) {
+        const w = 3.4 + (k % 3) * 0.5;
+        const d = 3.2 + ((k + 1) % 3) * 0.45;
+        const h = 2.4 + (k % 4) * 0.55; // 最高约 4m，真正的"小房子"
+        const wall = [C.wallA, C.wallB, C.wallC, C.cream][k % 4];
+        const roof = k % 2 ? C.roofA : C.roofB;
+        house(b.cx + ix * 5.2, b.cz + iz * 5.0, w, d, h, wall, roof, k);
+        k += 1;
+      }
+    }
+  }
+
+  // 小树 / 花坛
+  function tree(x, z) {
+    const t = new THREE.Group();
+    const trunk = solidify(new THREE.CylinderGeometry(0.18, 0.22, 1.2, 7), C.dark, { outline: false });
+    trunk.position.y = 0.6; t.add(trunk);
+    const crown = solidify(new THREE.SphereGeometry(0.9, 7, 5), C.grass);
+    crown.position.y = 1.6; t.add(crown);
+    t.position.set(x, 0, z);
+    scene.add(t);
+  }
+  for (const z of [-8, -28, -48, -68, -88]) {
+    tree(-9, z); tree(9, z + 3);
+  }
+
+  // 几辆小车（参考的积木拼法）
+  function car(x, z, color) {
+    const g = new THREE.Group();
+    const base = solidify(box(1.7, 0.28, 3.0), C.dark, { outline: false });
+    base.position.y = 0.18; g.add(base);
+    const body = solidify(box(1.7, 0.7, 3.0), color);
+    body.position.y = 0.62; g.add(body);
+    const roof = solidify(box(1.45, 0.5, 1.45), C.white);
+    roof.position.set(0, 1.2, 0.25); g.add(roof);
+    g.position.set(x, 0, z);
+    scene.add(g);
+  }
+  car(-2.2, -12, C.yellow);
+  car(2.2, -34, C.red);
+  car(-2.1, -64, C.yellowLo);
+
+  // 路锥
+  for (const z of [-10, -24, -40, -55, -72]) {
+    const c = solidify(new THREE.ConeGeometry(0.26, 0.6, 7), C.cone);
+    c.position.set(4.4, 0.3, z);
+    scene.add(c);
+    const p = solidify(box(0.5, 0.08, 0.5), C.cream, { outline: false, shadow: false });
+    p.position.set(4.4, 0.04, z);
+    scene.add(p);
+  }
+
+  // ── 交互：拖拽旋转 + 滚轮缩放（只暴露动作，不依赖游戏逻辑） ──
+  let dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointerup', e => {
+    dragging = false;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    az += (e.clientX - lastX) * 0.004;
+    polar = Math.max(0.18, Math.min(1.25, polar + (e.clientY - lastY) * 0.002));
+    lastX = e.clientX; lastY = e.clientY;
+    placeCamera();
+  });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    radius = Math.max(24, Math.min(95, radius + e.deltaY * 0.04));
+    placeCamera();
+  }, { passive: false });
+
+  addEventListener('resize', () => {
+    renderer.setSize(innerWidth, innerHeight, false);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    placeCamera();
+  });
+
+  let raf = 0;
+  function tick() {
+    renderer.render(scene, camera);
+    raf = requestAnimationFrame(tick);
+  }
+  tick();
+  window.__MINI_OK__ = true;
+  window.__MINI_DISPOSE__ = () => cancelAnimationFrame(raf);
+  </script>
+</body>
+</html>

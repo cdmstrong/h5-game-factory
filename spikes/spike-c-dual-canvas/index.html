@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Spike C · 双 canvas 输入路由</title>
+    <style>
+      @font-face {
+        font-family: 'Noto Sans SC';
+        src: url('/fonts/NotoSansSC-Regular.otf') format('opentype');
+        font-weight: 400;
+        font-display: block;
+      }
+      html, body {
+        margin: 0; height: 100%; overflow: hidden;
+        background: #0d1117;
+        font-family: 'Noto Sans SC', system-ui, sans-serif;
+        overscroll-behavior: none;
+      }
+      /* 双层舞台：Three 在下（z 0），Phaser 在上（z 1，透明） */
+      #stage { position: fixed; inset: 0; }
+      .three-layer { position: absolute; inset: 0; z-index: 0; }
+      #game { position: absolute; inset: 0; z-index: 1; }
+      #game canvas { display: block; }
+      #log {
+        position: fixed; left: 8px; right: 8px; bottom: 8px;
+        max-height: 18vh; overflow: auto; margin: 0; padding: 8px 10px;
+        border-radius: 8px; background: rgba(10, 14, 20, .72); color: #8fe3a8;
+        font: 11px/1.5 ui-monospace, monospace; white-space: pre-wrap;
+        pointer-events: none; z-index: 2;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div class="three-layer" id="three-layer"></div>
+      <div id="game"></div>
+    </div>
+    <pre id="log"></pre>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

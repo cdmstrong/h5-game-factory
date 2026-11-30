@@ -1,0 +1,12 @@
+{
+  "frameworkVersion": "0.1.0",
+  "template": "three_ui",
+  "templateLabel": "3D 展示皮 · Three + React DOM",
+  "renderers": [
+    "render-three",
+    "ui-react"
+  ],
+  "syncedAt": "2026-11-29",
+  "source": "h5-game-factory/framework/hgf",
+  "frameworkHash": "7f28e641f48ce2f7"
+}
