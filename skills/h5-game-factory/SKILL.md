@@ -45,6 +45,7 @@ HGF=~/.claude/skills/h5-game-factory/scripts/hgf.sh
 
 - GitHub / 建仓 / remote / SSH / private / public：`docs/workflows/github.md`
 - 多语言 / 中英文 / 翻译 / locale / 漏翻：`docs/workflows/i18n.md`
+- 多端操作 / 手机端 / 电脑端 / 键鼠 / 虚拟摇杆：`docs/workflows/input-mapping.md`
 - 双层框架 / 版本锁定 / harness：`docs/HARNESS.md`
 
 默认规则：GitHub 仓库默认 private，remote 默认 SSH；公开仓库必须用户明确授权。skill 不自动创建 GitHub 仓库。

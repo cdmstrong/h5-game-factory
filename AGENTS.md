@@ -142,6 +142,7 @@ npx vite build                      # 体积与产物检查
 
 - GitHub / 建仓 / remote / SSH / private：`docs/workflows/github.md`
 - 多语言 / 中英文 / locale / 漏翻：`docs/workflows/i18n.md`
+- 多端操作 / 手机 / 键盘鼠标 / 虚拟摇杆 / 输入映射：`docs/workflows/input-mapping.md`
 - 双层框架 / 版本锁定 / harness：`docs/HARNESS.md`
 - 工具链细节：`docs/08-Factory工具链.md`
 
