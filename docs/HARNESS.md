@@ -184,6 +184,8 @@ CCGS 版本使用 CCGS 仓库自己的 tag/commit。
 
 ## 7. CCGS 子模块维护
 
+完整的 GitHub 建仓、remote、SSH、private/public 决策见 `docs/workflows/github.md`。默认 private + SSH。
+
 ```bash
 cd ccgs
 git fetch upstream

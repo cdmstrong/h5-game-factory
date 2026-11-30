@@ -135,3 +135,13 @@ npx vite build                      # 体积与产物检查
 
 `feat:/fix:/balance:/ui:/docs:/test:/chore:` + 中文描述；
 正文写改了哪些文件、smoke 结果。一次提交只做一件事。
+
+## 流程索引
+
+完整流程按需读，不要一次全读；本文件只保留常驻硬规则。
+
+- GitHub / 建仓 / remote / SSH / private：`docs/workflows/github.md`
+- 双层框架 / 版本锁定 / harness：`docs/HARNESS.md`
+- 工具链细节：`docs/08-Factory工具链.md`
+
+默认：GitHub 仓库 private，remote 用 SSH；public 必须用户明确授权。

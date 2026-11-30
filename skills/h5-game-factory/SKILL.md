@@ -39,6 +39,15 @@ GF=/Users/chendongming/coding/auto-games/Phaser/h5-game-factory   # 实际值以
 HGF=~/.claude/skills/h5-game-factory/scripts/hgf.sh
 ```
 
+## 流程路由
+
+本 skill 只保留高频步骤。遇到下列意图时，先读对应流程文档，不要把流程堆回 skill 正文：
+
+- GitHub / 建仓 / remote / SSH / private / public：`docs/workflows/github.md`
+- 双层框架 / 版本锁定 / harness：`docs/HARNESS.md`
+
+默认规则：GitHub 仓库默认 private，remote 默认 SSH；公开仓库必须用户明确授权。skill 不自动创建 GitHub 仓库。
+
 ## A. 新建一款游戏
 
 ### A1. 先问清四件事，别猜
