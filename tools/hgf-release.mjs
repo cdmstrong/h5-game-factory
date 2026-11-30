@@ -136,6 +136,15 @@ async function main() {
         console.log(unit.output.split('\n').slice(-30).join('\n'));
     }
 
+    // —— 2.5 i18n 调用 lint（阻断）
+    console.log('\n=== i18n 调用检查 ===');
+    const i18nLint = await run(process.execPath, ['tools/i18n-lint.mjs', '--all'], ROOT);
+    const i18nDetail = i18nLint.output.trim().split('\n').filter(Boolean).pop() ?? (i18nLint.code === 0 ? '通过' : '失败');
+    record('i18n-lint', i18nLint.code === 0, i18nDetail);
+    if (i18nLint.code !== 0) {
+        console.log(i18nLint.output.split('\n').slice(-40).join('\n'));
+    }
+
     // —— 3. 每个模板的浏览器验收
     if (!args.noE2e) {
         console.log('\n=== 浏览器验收 ===');
