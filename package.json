@@ -14,7 +14,8 @@
     "ccgs:sync": "node tools/ccgs-sync.mjs",
     "ccgs:check": "node tools/ccgs-sync.mjs --check",
     "skill:install": "bash tools/install-skill.sh",
-    "skill:check": "bash tools/install-skill.sh --check"
+    "skill:check": "bash tools/install-skill.sh --check",
+    "i18n:check": "node tools/i18n-check.mjs"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",

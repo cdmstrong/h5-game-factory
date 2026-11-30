@@ -89,6 +89,14 @@ export class GameShell {
         this.paintNav();
     }
 
+    /** 语言切换后重建当前页，让 t()/fmt() 重新取值。 */
+    rebuildCurrent(): void {
+        const index = this.currentIndex;
+        if (index < 0) return;
+        this.currentIndex = -1;
+        this.select(index);
+    }
+
     refresh(): void {
         const snapshot = this.runtime.getSnapshot();
         this.coinsText.setText(formatNumber(snapshot.coins));

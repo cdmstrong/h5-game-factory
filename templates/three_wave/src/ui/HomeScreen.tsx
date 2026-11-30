@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ENEMY_TYPES, MODULES, moduleCost, dailyModPreview, ACHIEVEMENTS, LEVELS, levelTrait } from '../game/data/game-data';
 import type { GameSnapshot } from '../game/domain/highway-state';
+import { LocaleToggle } from './LocaleToggle';
 
 /**
  * 首页：单屏主界面 + 弹出菜单（关卡/工坊/每日/成就/图鉴/玩法）。
@@ -55,6 +56,7 @@ export function HomeScreen({ snapshot, onStart, onRestart, onResearchBuy }: Home
                     style={{ textShadow: '0 4px 0 #7a3a08' }}>
                     {'{{GAME_NAME}}'}
                 </h1>
+                <div className="mt-2"><LocaleToggle /></div>
                 <div className="text-xs font-bold tracking-[0.3em] text-shop-text">WAVE SHOOTER</div>
             </div>
 

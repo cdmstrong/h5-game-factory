@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import UIPlugin from 'phaser4-rex-plugins/dist/rexuiplugin.esm.js';
 import { MainScene } from './scenes/main-scene';
+import { initI18n } from './game/i18n';
 import { TOKENS } from './theme/tokens';
 
 /**
@@ -11,6 +12,8 @@ import { TOKENS } from './theme/tokens';
  *   - `dom.createContainer: true`（inputText 等 DOM 组件需要）
  *   - `scale: FIT` + 设计分辨率 720×1280
  */
+initI18n();
+
 const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.WEBGL,
     parent: 'game',

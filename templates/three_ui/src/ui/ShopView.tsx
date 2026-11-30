@@ -9,6 +9,7 @@ import type { RuntimeBinding } from '../framework/hgf/ui-react/runtime-store';
 import type { GameRuntime } from '../framework/hgf/app/game-runtime';
 import { ShopPanel } from './ShopPanel';
 import { Toast } from './Toast';
+import { LocaleToggle } from './LocaleToggle';
 
 export type ShopViewProps = {
     runtime: GameRuntime<any, GameSnapshot>;
@@ -91,6 +92,10 @@ export function ShopView({ runtime, binding }: ShopViewProps) {
     return (
         <div className="fixed inset-0 overflow-hidden">
             <ThreeHost onReady={handleReady} onFrame={handleFrame} className="absolute inset-0" />
+
+            <div className="pointer-events-none absolute right-3" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}>
+                <LocaleToggle />
+            </div>
 
             {/* 顶部读数条 */}
             <div

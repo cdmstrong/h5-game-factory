@@ -3,6 +3,7 @@ import { useStore } from 'zustand';
 import type { Game } from '../app/game';
 import type { MayorSnapshot, PolicyView } from '../game/domain/mayor-state';
 import { formatNumber } from '../framework/hgf/core/number-format';
+import { LocaleToggle } from './LocaleToggle';
 
 /**
  * 市政厅界面：读数区 + 政策清单 + 市长日记。
@@ -43,7 +44,10 @@ function CityHeader({ snapshot }: { snapshot: MayorSnapshot }) {
     return (
         <div className="flex items-baseline justify-between border-b border-hall-line pb-2">
             <div>
-                <div className="text-lg font-bold">市长养成日记</div>
+                <div className="flex items-center gap-2">
+                    <div className="text-lg font-bold">市长养成日记</div>
+                    <LocaleToggle />
+                </div>
                 <div className="text-[11px] text-hall-dim">
                     第 {snapshot.year} 年 {snapshot.month} 月 · {snapshot.levelName}（Lv.{snapshot.level}）
                 </div>

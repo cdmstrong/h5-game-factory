@@ -29,6 +29,7 @@ export class MainScene extends Phaser.Scene {
     private save = createSaveService();
     private stopAutoSave: (() => void) | null = null;
     private toast?: Phaser.GameObjects.Text;
+    private readonly onLocaleChanged = (): void => this.shell?.rebuildCurrent();
 
     constructor() {
         super(MainSceneKey);
@@ -46,6 +47,7 @@ export class MainScene extends Phaser.Scene {
         this.shell.addPage(new UpgradePage(this, this.runtime, origin));
         this.shell.addPage(new SettingsPage(this, this.runtime, origin));
         this.shell.mount();
+        window.addEventListener('hgf:locale-changed', this.onLocaleChanged);
 
         this.runtime.events.on('message', ({ text }) => this.showToast(text));
 
@@ -133,6 +135,7 @@ export class MainScene extends Phaser.Scene {
     }
 
     shutdown(): void {
+        window.removeEventListener('hgf:locale-changed', this.onLocaleChanged);
         this.stopAutoSave?.();
         this.stopAutoSave = null;
         void saveNow(this.save, this.runtime.getState());

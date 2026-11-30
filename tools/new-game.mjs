@@ -250,7 +250,8 @@ function buildAgents(meta, name, version, templateId) {
     lines.push('4. **颜色字号只从主题出**（`theme/tokens.ts` 或 Tailwind `@theme`），不写字面色值。');
     lines.push('5. **不改 `src/framework/hgf/`**。要改 → 回工厂改 → `tools/hgf-sync.mjs <本项目>`。');
     lines.push('6. **存档加字段不用迁移**；改字段名/语义必须写迁移并升 `VERSION`。');
-    lines.push('7. **改完跑测试**：`npx vitest run` + 下面的 verify，红了不许提交。');
+    lines.push('7. **多语言走 i18n 包装**：中文原文作 key，新增文案补 `src/game/i18n-dict.ts`，数字走 `fmt()`。');
+    lines.push('8. **改完跑测试**：`npx vitest run` + 下面的 verify，红了不许提交。');
     lines.push('');
     lines.push('## 每次改完跑什么');
     lines.push('');

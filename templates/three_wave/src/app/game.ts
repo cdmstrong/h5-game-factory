@@ -1,4 +1,5 @@
 import { GameRuntime } from '../framework/hgf/app/game-runtime';
+import { initI18n } from '../game/i18n';
 import { HighwayState, type GameSnapshot } from '../game/domain/highway-state';
 import { createSaveService, restoreGame, saveNow, startAutoSave } from '../game/save-wiring';
 import { bindRuntime } from '../framework/hgf/ui-react/runtime-store';
@@ -9,6 +10,7 @@ import { BALANCE } from '../game/data/game-data';
  * 必须在 React 之外创建（模块加载时），否则 StrictMode 双挂载会建两份。
  */
 export function createGame() {
+    initI18n();
     const save = createSaveService();
 
     const runtime = new GameRuntime<HighwayState, GameSnapshot>({

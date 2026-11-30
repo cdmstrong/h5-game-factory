@@ -27,6 +27,18 @@ async function main() {
     await page.waitForSelector('[data-testid="policy-list"]', { timeout: 20000 });
     await page.waitForTimeout(800);
 
+    // —— i18n：切换后 locale 持久化，再切回中文避免影响后续中文断言
+    const localeToggle = await page.locator('[data-testid="locale-toggle"]').count();
+    check('i18n：语言按钮可见', localeToggle > 0, `${localeToggle} 个`);
+    if (localeToggle > 0) {
+        await page.click('[data-testid="locale-toggle"]');
+        await page.waitForTimeout(150);
+        const locale = await page.evaluate(() => localStorage.getItem('hgf:locale'));
+        check('i18n：locale 已持久化', locale === 'en', `hgf:locale=${locale}`);
+        await page.click('[data-testid="locale-toggle"]');
+        await page.waitForTimeout(150);
+    }
+
     // —— 开档
     const initial = await page.evaluate(() => ({
         coins: document.querySelector('[data-testid="policy-list"]') !== null,

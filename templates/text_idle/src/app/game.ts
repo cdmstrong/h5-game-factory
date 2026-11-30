@@ -1,4 +1,5 @@
 import { GameRuntime } from '../framework/hgf/app/game-runtime';
+import { initI18n } from '../game/i18n';
 import { MayorState, type MayorSnapshot } from '../game/domain/mayor-state';
 import { BALANCE } from '../game/data/game-data';
 import { createSaveService, restoreGame, saveNow, startAutoSave } from '../game/save-wiring';
@@ -10,6 +11,7 @@ import { bindRuntime, type RuntimeBinding } from '../framework/hgf/ui-react/runt
  * 与 three_ui 相同的两段式生命周期：startSession / stopSession。
  */
 export function createGame() {
+    initI18n();
     (window as unknown as { __GAME_COUNT__?: number }).__GAME_COUNT__ =
         ((window as unknown as { __GAME_COUNT__?: number }).__GAME_COUNT__ ?? 0) + 1;
 

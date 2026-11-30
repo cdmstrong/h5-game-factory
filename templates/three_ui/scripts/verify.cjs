@@ -49,6 +49,18 @@ async function main() {
     await page.waitForFunction(() => Boolean(window.__THREE_UI__), { timeout: 20000 });
     await page.waitForTimeout(1200);
 
+    // —— i18n：切换后 locale 持久化，再切回中文避免影响后续中文断言
+    const localeToggle = await page.locator('[data-testid="locale-toggle"]').count();
+    check('i18n：语言按钮可见', localeToggle > 0, `${localeToggle} 个`);
+    if (localeToggle > 0) {
+        await page.click('[data-testid="locale-toggle"]');
+        await page.waitForTimeout(150);
+        const locale = await page.evaluate(() => localStorage.getItem('hgf:locale'));
+        check('i18n：locale 已持久化', locale === 'en', `hgf:locale=${locale}`);
+        await page.click('[data-testid="locale-toggle"]');
+        await page.waitForTimeout(150);
+    }
+
     const initial = await page.evaluate(() => window.__THREE_UI__);
     check('开档：金币正确', initial.coins === 120, `coins=${initial.coins}`);
     check('开档：4 个展台就绪', initial.slots.length === 4, `slots=${JSON.stringify(initial.slots)}`);

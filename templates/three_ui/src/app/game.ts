@@ -1,4 +1,5 @@
 import { GameRuntime } from '../framework/hgf/app/game-runtime';
+import { initI18n } from '../game/i18n';
 import { ShopState, type GameSnapshot } from '../game/domain/shop-state';
 import { createSaveService, restoreGame, saveNow, startAutoSave } from '../game/save-wiring';
 import { bindRuntime } from '../framework/hgf/ui-react/runtime-store';
@@ -18,6 +19,7 @@ import { BALANCE } from '../game/data/game-data';
  * 表现为"点了按钮，UI 纹丝不动"。
  */
 export function createGame() {
+    initI18n();
     const save = createSaveService();
 
     const runtime = new GameRuntime<ShopState, GameSnapshot>({

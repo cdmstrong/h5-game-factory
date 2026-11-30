@@ -58,6 +58,7 @@ pnpm arch          # 分层校验：依赖方向 + 引擎无关层
 | `docs/10-波次射击模板.md` | **three_wave 模板**：波次成长/小怪、BOSS 霸体与酸弹、击退冷却制、冰冻、9 个踩坑记录 |
 | `docs/HARNESS.md` | HGF 运行时框架与 CCGS 开发 harness 的分工、版本锁定、submodule 维护 |
 | `docs/workflows/github.md` | GitHub 流程：默认 private、SSH remote、建仓、工厂/游戏仓库更新 |
+| `docs/workflows/i18n.md` | 多语言：中文原文即 key、locale 持久化、漏翻检查 |
 | `AGENTS.md` | 常驻硬规则与流程索引，改代码前先看 |
 
 ## 结构
