@@ -25,6 +25,8 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const TEMPLATES = path.join(ROOT, 'templates');
 const FRAMEWORK = path.join(ROOT, 'framework', 'hgf');
 const VERSION_FILE = path.join(FRAMEWORK, 'HGF_VERSION.txt');
+const CCGS_DIR = path.join(ROOT, 'ccgs');
+const CCGS_SYNC = path.join(ROOT, 'tools', 'ccgs-sync.mjs');
 
 /** 每个模板的元信息：决定生成哪些文件、AGENTS.md 写什么 */
 const TEMPLATE_META = {
@@ -91,7 +93,7 @@ const TEMPLATE_META = {
 const SKIP = new Set(['node_modules', 'dist', 'shots', '.git', '.DS_Store', 'package-lock.json', 'hgf_lock.json']);
 
 function parseArgs(argv) {
-    const args = { template: 'ui_flat', out: null, name: null, git: true };
+    const args = { template: 'ui_flat', out: null, name: null, git: true, ccgs: false, profile: null };
     for (let i = 0; i < argv.length; i += 1) {
         const key = argv[i];
         const next = argv[i + 1];
@@ -106,6 +108,11 @@ function parseArgs(argv) {
             i += 1;
         } else if (key === '--no-git') {
             args.git = false;
+        } else if (key === '--ccgs') {
+            args.ccgs = true;
+        } else if (key === '--profile') {
+            args.profile = next;
+            i += 1;
         }
     }
     return args;
@@ -343,6 +350,18 @@ async function main() {
     await writeFile(path.join(outDir, 'AGENTS.md'), buildAgents(meta, args.name, version, args.template), 'utf8');
     console.log('  AGENTS.md 已生成');
 
+    // 5.5 可选：把 CCGS 开发框架安装到新项目根目录
+    if (args.ccgs) {
+        if (!existsSync(path.join(CCGS_DIR, '.git'))) {
+            console.error('  CCGS submodule 未初始化，无法安装。请先运行 git submodule update --init --recursive');
+            process.exit(2);
+        }
+        const ccgsArgs = [CCGS_SYNC, outDir];
+        if (args.profile) ccgsArgs.push('--profile', args.profile);
+        await execFileAsync(process.execPath, ccgsArgs, { cwd: ROOT, stdio: 'inherit' });
+        console.log('  CCGS 已安装到项目根目录');
+    }
+
     // 6. git init
     if (args.git) {
         try {
@@ -359,6 +378,9 @@ async function main() {
         }
     }
 
+    if (args.ccgs) {
+        console.log('  CCGS 已安装；版本锁定在 docs/framework-lock.json');
+    }
     console.log('');
     console.log('下一步：');
     console.log(`  cd ${path.relative(process.cwd(), outDir)}`);

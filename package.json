@@ -10,7 +10,9 @@
     "sync:fix": "node tools/hgf-sync.mjs --all",
     "release": "node tools/hgf-release.mjs",
     "release:fast": "node tools/hgf-release.mjs --no-e2e",
-    "new": "node tools/new-game.mjs"
+    "new": "node tools/new-game.mjs",
+    "ccgs:sync": "node tools/ccgs-sync.mjs",
+    "ccgs:check": "node tools/ccgs-sync.mjs --check"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",
