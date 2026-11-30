@@ -7,6 +7,9 @@
 
 两者不是替代关系。HGF 是给玩家跑的，CCGS 是给开发者和 AI 用的。
 
+工厂还提供 `skills/h5-game-factory/`：这是 Claude Code 的 `/h5-game-factory` skill 源。
+它和工厂一起版本化，`~/.claude/skills/h5-game-factory` 应当是软链接而不是副本。
+
 ---
 
 ## 1. 目录关系
@@ -15,10 +18,13 @@
 h5-game-factory/
 ├── framework/hgf/          # HGF 运行时框架，运行时真相
 ├── templates/              # ui_flat / text_idle / three_ui / three_wave
+├── skills/
+│   └── h5-game-factory/    # Claude Code skill 源（SKILL.md + references + scripts）
 ├── tools/
 │   ├── new-game.mjs        # 生成新项目；--ccgs 时安装 harness
 │   ├── hgf-sync.mjs        # 同步 HGF 运行时框架到游戏项目
 │   ├── ccgs-sync.mjs       # 同步 CCGS harness 到游戏项目
+│   ├── install-skill.sh    # 安装/更新 ~/.claude/skills/h5-game-factory 软链接
 │   └── hgf-release.mjs     # 发布前同步 + 测试 + 浏览器验收
 ├── ccgs/                   # git submodule：cdmstrong/Claude-Code-Game-Studios
 └── docs/HARNESS.md         # 本文
@@ -216,6 +222,21 @@ npm run release --no-e2e
 ```bash
 npm run release
 ```
+
+---
+
+## 10. Skill 安装
+
+`skills/h5-game-factory/` 是 skill 的唯一源。用户目录里的入口应当是软链接：
+
+```bash
+bash tools/install-skill.sh              # 安装/更新 ~/.claude/skills/h5-game-factory
+bash tools/install-skill.sh --check      # 检查是否指向当前工厂
+```
+
+如果目标已经是真实目录，脚本会拒绝覆盖，避免吃掉用户本地修改。手工移走旧目录后再运行安装即可。
+
+软链接建立后，工厂仓库升级 skill，不需要再复制一次；Claude Code 会从当前工厂源码读取 `/h5-game-factory`。
 
 ---
 
