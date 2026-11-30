@@ -142,9 +142,41 @@ node scripts/verify.cjs                # 浏览器验收（dev server 要开着�
 npx vite build                         # 改了构建相关才跑
 ```
 
-## C. 升级项目的框架
+## C. 已有项目接入与升级框架
 
-两层框架分开升级，**永不直接改项目里的 `src/framework/hgf` 或手改 `CLAUDE.md` marker 块**。
+两层框架分开处理，**永不直接改项目里的 `src/framework/hgf` 或手改 `CLAUDE.md` marker 块**。
+
+### C0. 给已有项目首次安装 CCGS harness
+
+适用于普通 Web/HGF 项目想接入 factory + CCGS harness，但项目里还没有
+`.claude/`、`docs/framework-lock.json` 的情况。city-world 这类“已经开发了一部分”的项目走这里。
+
+默认**只安装 CCGS harness**，不注入 HGF runtime framework。只有用户明确说“也把 HGF 框架同步进来/改造成 HGF 项目”时，才额外运行 C1 的 `hgf-sync`。
+
+```bash
+"$HGF" ccgs-init <项目目录>
+```
+
+它等价于：
+
+```bash
+node "$GF/tools/ccgs-sync.mjs" <项目目录>
+```
+
+首次安装会：
+
+- 创建 `.claude/`、`studio-tests/`；
+- 生成或 marker 化 `CLAUDE.md`；
+- 生成 `docs/framework-lock.json`；
+- 保留 `AGENTS.md`、`src/`、`tests/`、`package.json`；
+- 保留已有 `project.yaml`，不覆盖；
+- 不创建或覆盖 `AGENTS.md`（除非是新项目生成流程 A）。
+
+首次安装后必须检查：
+
+```bash
+"$HGF" ccgs-check <项目目录>
+```
 
 ### C1. HGF 运行时框架
 
@@ -166,11 +198,11 @@ node "$GF/tools/hgf-sync.mjs" <项目目录>
 
 ### C2. CCGS 开发 harness
 
-只对已经安装 harness 的项目运行：
+首次安装和升级都用同一个底层工具：`ccgs-init` 是首次安装入口，`ccgs-sync` 是通用同步入口。
 
 ```bash
 "$HGF" ccgs-check <项目目录>                    # 检查是否漂移
-"$HGF" ccgs-sync <项目目录>                     # 升级到当前 ccgs submodule commit
+"$HGF" ccgs-sync <项目目录>                     # 安装或升级到当前 ccgs submodule commit
 "$HGF" ccgs-sync <项目目录> --dry-run           # 只看计划
 "$HGF" ccgs-sync <项目目录> --to <tag-or-commit> # 指定版本 / 回滚
 ```
@@ -190,6 +222,7 @@ node "$GF/tools/ccgs-sync.mjs" <项目目录> --to <tag-or-commit>
 
 每个装了 harness 的项目都有 `docs/framework-lock.json`，记录当前 HGF/CCGS 版本。
 
+- **旧项目首次接入**：用 `ccgs-init`；不要把工厂最新版自动灌进项目源码。
 - **旧项目不升级**：什么都不做。工厂主仓库更新不会影响它。
 - **升级**：显式运行 C1 和/或 C2 的同步命令。
 - **回滚**：用 `--to <tag-or-commit>` 指定旧版本。`hgf-v0.1.0` 是 HGF 的 tag；CCGS 用 CCGS 仓库自己的 tag/commit。

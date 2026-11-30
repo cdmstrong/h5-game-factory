@@ -71,6 +71,32 @@ describe('ccgs harness integration', () => {
         expect(stdout).toContain('计划变更：0 项');
     }, 30000);
 
+    it('first install into a plain existing project creates harness without generating AGENTS.md', async () => {
+        if (!existsSync(CCGS_GIT)) {
+            throw new Error('ccgs submodule 未初始化，无法运行 harness 集成测试');
+        }
+
+        const base = await mkdtemp(path.join(os.tmpdir(), 'hgf-ccgs-first-install-'));
+        const out = path.join(base, 'plain-project');
+        await mkdir(out, { recursive: true });
+        await writeFile(path.join(out, 'package.json'), JSON.stringify({
+            name: 'plain-project',
+            scripts: { build: 'vite build', dev: 'vite' },
+        }));
+
+        await execFileAsync(process.execPath, [CCGS_SYNC, out]);
+
+        expect(existsSync(path.join(out, '.claude', 'skills', 'dev-story', 'SKILL.md'))).toBe(true);
+        expect(existsSync(path.join(out, 'studio-tests', 'catalog.yaml'))).toBe(true);
+        expect(existsSync(path.join(out, 'docs', 'framework-lock.json'))).toBe(true);
+        expect(existsSync(path.join(out, 'AGENTS.md'))).toBe(false);
+        expect(existsSync(path.join(out, 'project.yaml'))).toBe(true);
+
+        const claude = await readFile(path.join(out, 'CLAUDE.md'), 'utf8');
+        expect(claude).toContain('<!-- HGF:BEGIN -->');
+        expect(claude).toContain('<!-- CCGS:BEGIN -->');
+    }, 30000);
+
     it('managed markers preserve project-owned content', async () => {
         if (!existsSync(CCGS_GIT)) {
             throw new Error('ccgs submodule 未初始化，无法运行 harness 集成测试');

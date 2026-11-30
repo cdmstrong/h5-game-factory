@@ -10,6 +10,7 @@
 #   hgf.sh check                              # 所有模板漂移检查（--check）
 #   hgf.sh sync                               # 刷进所有模板
 #   hgf.sh release [--no-e2e]                 # 同步 + 单测 + 浏览器验收
+#   hgf.sh ccgs-init <项目目录> [选项]           # 已有项目首次安装 CCGS harness
 #   hgf.sh ccgs-sync <项目目录> [选项]         # CCGS harness 安装/升级/回滚
 #   hgf.sh ccgs-check <项目目录>              # CCGS harness 漂移检查
 #   hgf.sh harness                            # 打印 docs/HARNESS.md 路径
@@ -111,15 +112,19 @@ case "${1:-help}" in
 		shift
 		node "$GF/tools/hgf-release.mjs" "$@"
 		;;
-	ccgs-sync)
+	ccgs-init|ccgs-sync)
+		mode="$1"
 		shift
 		if [ ! -e "$CCGS/.git" ]; then
 			echo "ccgs submodule 未初始化：$CCGS" >&2
 			return 1
 		fi
 		if [ "$#" -lt 1 ]; then
-			echo "用法：hgf.sh ccgs-sync <项目目录> [--to <ref>|--check|--dry-run|--profile <level>]" >&2
+			echo "用法：hgf.sh $mode <项目目录> [--to <ref>|--check|--dry-run|--profile <level>]" >&2
 			return 2
+		fi
+		if [ "$mode" = "ccgs-init" ]; then
+			echo "首次安装 CCGS harness（底层使用 ccgs-sync）：$1"
 		fi
 		node "$GF/tools/ccgs-sync.mjs" "$@"
 		;;

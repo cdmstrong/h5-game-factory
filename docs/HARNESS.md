@@ -225,7 +225,34 @@ npm run release
 
 ---
 
-## 10. Skill 安装
+## 10. 已有项目首次安装 harness
+
+已有普通 Web/HGF 项目（比如 `city-world`）想接入 factory + CCGS harness，但项目里还没有
+`.claude/`、`docs/framework-lock.json` 时，走首次安装：
+
+```bash
+~/.claude/skills/h5-game-factory/scripts/hgf.sh ccgs-init <project>
+```
+
+`ccgs-init` 底层就是 `ccgs-sync`，首次安装和升级共用同一套逻辑：
+
+- 创建 `.claude/`、`studio-tests/`；
+- 生成或 marker 化 `CLAUDE.md`；
+- 生成 `docs/framework-lock.json`；
+- 保留 `AGENTS.md`、`src/`、`tests/`、`package.json`；
+- 保留已有 `project.yaml`，不覆盖；
+- 不创建或覆盖 `AGENTS.md`（新项目生成流程才会写 `AGENTS.md`）；
+- 默认不注入 HGF runtime framework；需要时另跑 `hgf-sync`。
+
+安装后必须检查：
+
+```bash
+~/.claude/skills/h5-game-factory/scripts/hgf.sh ccgs-check <project>
+```
+
+---
+
+## 11. Skill 安装
 
 `skills/h5-game-factory/` 是 skill 的唯一源。用户目录里的入口应当是软链接：
 
@@ -240,7 +267,7 @@ bash tools/install-skill.sh --check      # 检查是否指向当前工厂
 
 ---
 
-## 9. 中文输出
+## 12. 中文输出
 
 CCGS fork 已在 `CLAUDE.md` 中默认要求简体中文输出。HGF 接入时还会通过 `<!-- HGF:BEGIN/END -->` 写入项目级中文约定：
 
