@@ -444,6 +444,7 @@ follow its process, with interactive pauses suspended per rule 1.
    **Passing an engine argument skips `/setup-engine`'s guided questions, so this run must supply those answers explicitly** — `TARGET_PLATFORMS` (platform), `DIMENSION` (2D/3D/both), `DEV_LANGUAGE`, `PHYSICS_BACKEND`, `PRIMARY_INPUT`, `TOUCH_SUPPORT` and `PERF_BUDGET` — and let `/setup-engine` derive gamepad support from the platform with its own mapping table.
    Acceptance: `technical-preferences.md` names a real engine, records **all** of the above plus a concrete `Rendering` and `Physics` entry, and the local build boots. **A `[TO BE CONFIGURED]` left in Engine & Language or Input & Platform is a failure of this step** — nothing later in the pipeline will fill it. Font packaging for a browser build is **not** verified here; that belongs to `/web-export`.
 2. Concept document exists (done in bootstrap, or `/brainstorm` for an existing vague project) → `design/gdd/game-concept.md`
+2b. `/game-market-research` (Desk Research only — the unattended run never fabricates playtime data; journal the verdict) → `design/market-research/market-research-brief-*.md`. Skip only for text-only/trivial games — journal the skip. A No-go/Pivot verdict is a **design input for the next step**, not a pipeline stop: adjust the concept's positioning or pillars and record the adjustment.
 3. `/design-review design/gdd/game-concept.md` → fix issues it can fix itself; log anything arguable
 4. `/art-bible` → `design/art/art-bible.md`
 5. `/map-systems` → `design/gdd/systems-index.md`
