@@ -1,0 +1,63 @@
+@import 'tailwindcss';
+
+/**
+ * 市长养成日记 · 主题。
+ * 纸质档案风：米色底、深蓝字、朱红点缀（市政厅的感觉）。
+ */
+@theme {
+    --color-hall-bg: #f4efe6;
+    --color-hall-paper: #fdfaf4;
+    --color-hall-ink: #2b3a4d;
+    --color-hall-dim: #7a8699;
+    --color-hall-line: #d9d0bf;
+    --color-hall-accent: #b8433c;
+    --color-hall-good: #3e7d54;
+    --color-hall-warn: #b8433c;
+    --color-hall-gold: #9a7b2d;
+
+    --font-hall: 'Noto Sans SC', system-ui, sans-serif;
+    --radius-hall: 12px;
+}
+
+@font-face {
+    font-family: 'Noto Sans SC';
+    src: url('/fonts/NotoSansSC-Regular.otf') format('opentype');
+    font-weight: 400;
+    font-display: block;
+}
+
+@font-face {
+    font-family: 'Noto Sans SC';
+    src: url('/fonts/NotoSansSC-Bold.otf') format('opentype');
+    font-weight: 700;
+    font-display: block;
+}
+
+html,
+body,
+#root {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--color-hall-bg);
+    color: var(--color-hall-ink);
+    font-family: var(--font-hall);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* 档案纸质感 */
+.paper {
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.015) 0%, transparent 60px),
+        var(--color-hall-paper);
+}

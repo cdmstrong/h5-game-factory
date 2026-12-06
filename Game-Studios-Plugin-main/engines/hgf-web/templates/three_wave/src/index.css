@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+
+/**
+ * Tailwind 4 token：公路深棕 + 金色 accent。
+ * 组件里只写语义类名（bg-shop-panel / text-shop-accent），不写字面色值。
+ */
+@theme {
+    --color-shop-bg: #1a0f0b;
+    --color-shop-panel: #241611;
+    --color-shop-surface: #3a241a;
+    --color-shop-border: #7a5030;
+    --color-shop-text: #f4efe6;
+    --color-shop-dim: #c9b8a8;
+    --color-shop-muted: #8a7560;
+    --color-shop-accent: #f0ac1e;
+    --color-shop-good: #8fb56a;
+    --color-shop-warn: #e0332a;
+
+    --font-shop: 'Noto Sans SC', system-ui, sans-serif;
+    --radius-shop: 14px;
+}
+
+@font-face {
+    font-family: 'Noto Sans SC';
+    src: url('/fonts/NotoSansSC-Regular.otf') format('opentype');
+    font-weight: 400;
+    font-display: block;
+}
+
+@font-face {
+    font-family: 'Noto Sans SC';
+    src: url('/fonts/NotoSansSC-Bold.otf') format('opentype');
+    font-weight: 700;
+    font-display: block;
+}
+
+html,
+body,
+#root {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--color-shop-bg);
+    color: var(--color-shop-text);
+    font-family: var(--font-shop);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* 伤害飘字：只做 DOM 层动画，不进 3D 场景 */
+@keyframes hw-float {
+    0% { transform: translate(-50%, 0) scale(0.7); opacity: 0; }
+    18% { transform: translate(-50%, -10px) scale(1.15); opacity: 1; }
+    100% { transform: translate(-50%, -72px) scale(0.85); opacity: 0; }
+}
+
+/* 竖屏游戏框：宽屏下居中 letterbox，HUD/画布/输入全部落在同一框内 */
+.hw-stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(100vw, calc(100vh * 652 / 1156));
+    height: min(100vh, calc(100vw * 1156 / 652));
+    overflow: hidden;
+    background: var(--color-shop-bg);
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+}
+
+/* ThreeRuntime 用 setSize(w,h,false)，canvas 的 CSS 尺寸必须由外部给；
+   缺了这条，DPR=2 时 canvas 会按物理像素显示成 2 倍大，被舞台裁掉半边。 */
+.hw-stage canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* 飘字 / 准星 / 闪屏改成相对游戏框定位，DOM 特效不跑出画面 */
+.hw-stage .hw-float { position: absolute; }
+.hw-stage .hw-flash { position: absolute; inset: 0; }
+.hw-stage .hw-cross { position: absolute; }

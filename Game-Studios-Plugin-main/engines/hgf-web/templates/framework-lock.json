@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "generatedBy": "tools/ccgs-sync.mjs",
+  "updatedAt": "",
+  "hgf": {
+    "version": "",
+    "commit": null,
+    "source": "github.com/cdmstrong/h5-game-factory"
+  },
+  "ccgs": {
+    "version": "",
+    "commit": null,
+    "source": "github.com/cdmstrong/Claude-Code-Game-Studios",
+    "requestedRef": "HEAD"
+  },
+  "project": {
+    "profile": "minimal",
+    "language": "zh-CN"
+  },
+  "notes": [
+    "这个文件记录游戏项目当前锁定的框架版本。",
+    "升级或回滚必须显式运行 tools/ccgs-sync.mjs / tools/hgf-sync.mjs。",
+    "旧项目不运行升级命令，就不会跟随工厂主仓库的最新版本。"
+  ]
+}

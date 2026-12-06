@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>ui_flat · 我的小店</title>
+    <style>
+      @font-face {
+        font-family: 'Noto Sans SC';
+        src: url('/fonts/NotoSansSC-Regular.otf') format('opentype');
+        font-weight: 400;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Noto Sans SC';
+        src: url('/fonts/NotoSansSC-Bold.otf') format('opentype');
+        font-weight: 700;
+        font-display: block;
+      }
+      html, body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #0e1621;
+        font-family: 'Noto Sans SC', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overscroll-behavior: none;
+      }
+      #game { position: fixed; inset: 0; }
+      #game canvas { display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="game"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

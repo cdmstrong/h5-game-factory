@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "blender": {
+      "type": "stdio",
+      "command": "blender-mcp",
+      "args": [
+        "--host",
+        "localhost",
+        "--port",
+        "9876"
+      ]
+    },
+    "open-design-windows": {
+      "type": "stdio",
+      "command": "bash",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp/opendesign-mcp.sh"
+      ]
+    }
+  }
+}
