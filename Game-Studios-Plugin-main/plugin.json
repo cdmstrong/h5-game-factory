@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "game-studios",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Game development studio framework: 70+ workflow skills, guarded automation hooks, and 2 bundled MCP servers — one portable plugin for Claude Code, Codex, and similar hosts",
   "author": { "name": "HunLuanZhiZhu" },
   "repository": "https://github.com/HunLuanZhiZhu/Game-Studios-Plugin",
