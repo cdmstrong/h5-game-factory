@@ -82,6 +82,8 @@ Ask yourself: "What department would handle this in a real studio?"
 | `/setup-engine` | Configure engine + version, populate reference docs |
 | `/adopt` | Brownfield audit and migration plan for existing projects |
 | `/brainstorm` | Guided game concept ideation from scratch |
+| `/game-market-research` | Validate the market before committing — per-platform sizing, competitor map, positioning |
+| `/game-teardown` | Deep teardown of any game (any stage, on demand) — evidence-graded, never fakes hands-on play |
 | `/map-systems` | Decompose concept into systems, map dependencies, guide per-system GDDs |
 | `/design-system` | Guided, section-by-section GDD authoring for a single game system |
 | `/quick-design` | Lightweight spec for small changes — tuning, tweaks, minor additions |

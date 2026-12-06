@@ -27,6 +27,14 @@ phases:
         required: false
         description: "Explore the game concept using MDA, verb-first, and player psychology frameworks"
 
+      - id: market-research
+        name: "Market Research"
+        command: /game-market-research
+        required: false
+        artifact:
+          glob: "design/market-research/market-research-brief-*.md"
+        description: "Evidence-graded market validation before committing: genre analysis, three-tier competitive landscape with /game-teardown deep-dives, per-platform market sizing (Steam/TapTap/233/H5/mobile data models — never cross-platform transplants), audience profiling, trends, positioning. Optional (skip for text/trivial games — journal the skip); re-run during Production/Polish as a market refresh."
+
       - id: engine-setup
         name: "Engine Setup"
         command: /setup-engine
@@ -316,6 +324,13 @@ phases:
         required: false
         repeatable: true
         description: "Generate a QA test plan per epic or sprint. Run /qa-plan [epic-slug]. Produces test cases for /smoke-check, /regression-suite, and /test-evidence-review."
+
+      - id: market-refresh
+        name: "Market Refresh"
+        command: /game-market-research
+        required: false
+        repeatable: true
+        description: "Re-run market research during Production when competitors update or the market shifts (argument: refresh). Produces a diff against the last brief — what changed, impact on positioning/pricing/window — feeding /quick-design or the backlog. Not a gate; a standing capability."
 
       - id: bug-report
         name: "Bug Report / Triage"

@@ -565,6 +565,7 @@ follow its process, with interactive pauses suspended per rule 1.
     and if the full tier needs more sprints, plan and run them (rule 4)
 
 **Polish**
+25a. `/game-market-research refresh` (skip if a market brief exists and was reviewed within the last 60 days — journal the skip): re-check the competitive landscape for new entrants and major competitor updates; produce a diff against the last brief and record market-driven improvement candidates in the morning report. Desk Research only — the unattended run never fabricates playtime data.
 25b. `/game-feel-design` pass on the running build (skip only for turn-based/text games with no timing feel — journal the skip); render-only, results for seeded players must be identical before/after.
 26. `/perf-profile`, `/balance-check`, `/asset-audit` → fixes applied
     **Pipeline addition to this step — art completeness.** `/asset-audit` does

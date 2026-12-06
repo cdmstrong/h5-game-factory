@@ -70,6 +70,10 @@ Note: in `solo` mode, director spawns (CD-PHASE-GATE, TD-PHASE-GATE, PR-PHASE-GA
 - [ ] Concept prototype exists in `prototypes/` with a REPORT.md showing PROCEED verdict
       (`/prototype [core-mechanic]`) — skipping this means GDDs may be written for an
       idea that hasn't been played. Acceptable if the concept is proven by other means.
+- [ ] Market research brief exists at `design/market-research/market-research-brief-*.md`
+      (`/game-market-research`) with an honest Go/Pivot/No-go conclusion — missing = CONCERNS
+      for commercial projects; skippable for text/trivial games (a skip means no positioning
+      or audience data — surface that risk, do not block).
 
 **Quality Checks:**
 - [ ] Game concept has been reviewed (`/design-review` verdict not MAJOR REVISION NEEDED)
@@ -498,6 +502,8 @@ Based on the verdict, suggest specific next steps:
 - **No art bible?** → `/art-bible` to create the visual identity specification
 - **Art bible exists but no asset specs?** → `/asset-spec system:[name]` to generate per-asset visual specs and generation prompts from approved GDDs
 - **Specs approved but no pixels?** → `/art-generate` in Production — it uses cloud API routes only, lands files in `assets/art/**`, and updates the manifest. Follow with `/asset-audit` art.
+- **No market validation before committing?** → `/game-market-research` for the evidence-graded brief (per-platform sizing, teardown-backed competitive landscape, positioning).
+- **Need to learn from a specific competitor?** → `/game-teardown` (on demand, any stage) — Desk Research by default, honest evidence boundaries, dual design/confidence scoring.
 - **No visual direction (visuals don't speak gameplay)?** → `/game-visual-direction` to author `design/art/visual-direction.md` (three unities, palette roles, feedback map).
 - **Game runs but feels flat?** → `/game-feel-design` for the six-step tactile pass; it is render-only and never touches rules.
 - **Visuals unclear or unsatisfying in the actual build?** → `/visual-design-review` (polish scope, screenshots mandatory) for the 8-section gate verdict.

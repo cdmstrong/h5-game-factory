@@ -350,10 +350,11 @@ append this notice to the current response before continuing:
 ## Recommended Next Steps
 
 After the game concept is written, follow the pre-production pipeline in order:
-1. `/setup-engine` — configure the engine and populate version-aware reference docs
-2. `/art-bible` — establish visual identity before writing any GDDs
-3. `/map-systems` — decompose the concept into individual systems with dependencies
-4. `/design-system [first-system]` — author per-system GDDs in dependency order
-5. `/create-architecture` — produce the master architecture blueprint
-6. `/architecture-review` — bootstrap TR registry and Requirements Traceability Matrix
-7. `/gate-check pre-production` — validate readiness before committing to production
+1. `/game-market-research` — optional but recommended for commercial projects: validate the market before committing (genre, competitors with `/game-teardown` deep-dives, per-platform sizing, positioning); feeds the concept's pillars and audience sections
+2. `/setup-engine` — configure the engine and populate version-aware reference docs
+3. `/art-bible` — establish visual identity before writing any GDDs
+4. `/map-systems` — decompose the concept into individual systems with dependencies
+5. `/design-system [first-system]` — author per-system GDDs in dependency order
+6. `/create-architecture` — produce the master architecture blueprint
+7. `/architecture-review` — bootstrap TR registry and Requirements Traceability Matrix
+8. `/gate-check pre-production` — validate readiness before committing to production

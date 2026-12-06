@@ -1440,6 +1440,8 @@ conflicts go to `producer`.
 | Command | Purpose | Phase |
 |---------|---------|-------|
 | `/brainstorm` | Collaborative ideation with MDA analysis | 1 |
+| `/game-market-research` | Evidence-graded market validation (per-platform models) | 1 |
+| `/game-teardown` | On-demand game teardown, 8 analysis modes | any |
 | `/map-systems` | Decompose concept into systems index | 1-2 |
 | `/design-system` | Guided section-by-section GDD authoring | 2 |
 | `/quick-design` | Lightweight spec for small changes | 2+ |

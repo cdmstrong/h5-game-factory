@@ -1,6 +1,6 @@
 # Available Skills (Slash Commands)
 
-81 slash commands organized by phase (78 before the visual-design upgrade: game-visual-direction, game-feel-design, visual-design-review added). Type `/` in Claude Code to access any of them.
+83 slash commands organized by phase (81 before this research upgrade; game-market-research + game-teardown added). Type `/` in Claude Code to access any of them.
 
 ## Onboarding & Navigation
 
@@ -22,6 +22,13 @@
 | `/quick-design` | Lightweight design spec for small changes — tuning, tweaks, minor additions |
 | `/review-all-gdds` | Cross-GDD consistency and game design holism review across all design docs |
 | `/propagate-design-change` | When a GDD is revised, find affected ADRs and produce an impact report |
+
+## Research & Analysis
+
+| Command | Purpose |
+|---------|---------|
+| `/game-market-research` | Evidence-graded market validation: per-platform sizing (Steam/TapTap/233/H5), teardown-backed competitor map, positioning; refresh mode for Production |
+| `/game-teardown` | On-demand deep teardown of any game (8 modes: core-loop, experience, art-narrative, business, competitive, postmortem…) — Desk Research by default, dual design/confidence scoring |
 
 ## Art & Assets
 
