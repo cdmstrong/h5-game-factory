@@ -21,7 +21,7 @@
 
 | 模板 | 位置 | 管什么 |
 |---|---|---|
-| 全部 | `src/game/data/game-data.ts` | 全部数值：商品/政策、升级曲线、节奏（运行时只读） |
+| 全部 | `src/game/data/**`（`game-data.ts` 为聚合入口） | 全部数值：商品/政策、升级曲线、节奏（运行时只读） |
 | ui_flat | `src/game/domain/tycoon-state.ts` | 玩法规则、`do_*`、存档字段 |
 | three_ui | `src/game/domain/shop-state.ts` | 同上 |
 | text_idle | `src/game/domain/mayor-state.ts` | 同上 |

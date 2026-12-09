@@ -32,7 +32,6 @@ const CCGS_SYNC = path.join(ROOT, 'tools', 'ccgs-sync.mjs');
 const TEMPLATE_META = {
     ui_flat: {
         label: '扁平皮 · Phaser 4 + RexUI（形态 1）',
-        renderers: ['phaser'],
         /** 该模板需要的框架子目录；不在列表里的会被裁掉 */
         keepFrameworkDirs: ['render-phaser', 'ui-rex'],
         stateFile: 'src/game/domain/tycoon-state.ts',
@@ -47,7 +46,6 @@ const TEMPLATE_META = {
     },
     text_idle: {
         label: '纯文字皮 · React DOM（形态 5，零引擎）',
-        renderers: [],
         keepFrameworkDirs: ['ui-react'],
         stateFile: 'src/game/domain/mayor-state.ts',
         pageDir: null,
@@ -61,7 +59,6 @@ const TEMPLATE_META = {
     },
     three_ui: {
         label: '3D 展示皮 · Three + React DOM（形态 3）',
-        renderers: ['three', 'react'],
         keepFrameworkDirs: ['render-three', 'ui-react'],
         stateFile: 'src/game/domain/shop-state.ts',
         pageDir: null,
@@ -75,7 +72,6 @@ const TEMPLATE_META = {
     },
     three_wave: {
         label: '波次射击皮 · Three + React DOM（形态 3/4，含 BOSS/冰冻/击退）',
-        renderers: ['three', 'react'],
         keepFrameworkDirs: ['render-three', 'ui-react'],
         stateFile: 'src/game/domain/highway-state.ts',
         pageDir: null,
@@ -168,6 +164,21 @@ async function replaceInTree(dir, replacements) {
 const ALL_RENDERER_DIRS = ['render-phaser', 'render-three', 'ui-react', 'ui-rex'];
 
 /**
+ * lock 里的 `renderers` 必须是**框架目录名**，不是引擎名。
+ *
+ * 历史坑：这里曾写过 `['three', 'react']`（引擎名），而 `hgf-sync.mjs` 的
+ * `detectRenderers()` 只认目录名，过滤后得到 `[]`，于是新项目第一次
+ * `hgf-sync` 就把 `render-three` 删了，`ui-react/three-host.tsx` 还 import 着它。
+ *
+ * 现在两边共用同一份词汇：`ALL_RENDERER_DIRS`（= hgf-sync 的 `OPTIONAL_DIRS`）。
+ * `keepFrameworkDirs` 本身就是这份词汇的子集，所以 lock 直接抄它，
+ * 不再单独维护第二个列表——两个列表就是上次漂移的来源。
+ */
+function lockRenderersOf(meta) {
+    return [...meta.keepFrameworkDirs];
+}
+
+/**
  * 保留某基座目录时，里面这些文件也要删（引擎专属）。
  * 文件级白名单的原因：ui-react/three-host.tsx import three，
  * text_idle（零引擎）保留 ui-react/runtime-store 却删 render-three 就会编译炸——
@@ -231,7 +242,7 @@ function buildAgents(meta, name, version, templateId) {
         '',
         '| 位置 | 管什么 |',
         '|---|---|',
-        `| \`src/game/data/game-data.ts\` | ${meta.domainDesc} |`,
+        `| \`src/game/data/**\`（\`game-data.ts\` 为聚合入口） | ${meta.domainDesc} |`,
         `| \`${meta.stateFile}\` | 玩法规则、\`do_*\`、存档字段 |`,
     ];
 
@@ -250,8 +261,9 @@ function buildAgents(meta, name, version, templateId) {
     lines.push('4. **颜色字号只从主题出**（`theme/tokens.ts` 或 Tailwind `@theme`），不写字面色值。');
     lines.push('5. **不改 `src/framework/hgf/`**。要改 → 回工厂改 → `tools/hgf-sync.mjs <本项目>`。');
     lines.push('6. **存档加字段不用迁移**；改字段名/语义必须写迁移并升 `VERSION`。');
-    lines.push('7. **多语言走 i18n 包装**：中文原文作 key，新增文案补 `src/game/i18n-dict.ts`，数字走 `fmt()`。');
-    lines.push('8. **改完跑测试**：`npx vitest run` + 下面的 verify，红了不许提交。');
+    lines.push('7. **`src/game/data/**` 运行时只读**；`game-data.ts` 只做聚合导出，不许在规则代码里改数据模块。');
+    lines.push('8. **多语言走 i18n 包装**：中文原文作 key，新增文案补 `src/game/i18n-dict.ts`，数字走 `fmt()`。');
+    lines.push('9. **改完跑测试**：`npx vitest run` + 下面的 verify，红了不许提交。');
     lines.push('');
     lines.push('## 每次改完跑什么');
     lines.push('');
@@ -341,7 +353,7 @@ async function main() {
         frameworkVersion: version,
         template: args.template,
         templateLabel: meta.label,
-        renderers: meta.renderers,
+        renderers: lockRenderersOf(meta),
         syncedAt: new Date().toISOString().slice(0, 10),
         source: 'h5-game-factory/framework/hgf',
     };

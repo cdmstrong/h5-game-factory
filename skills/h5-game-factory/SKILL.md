@@ -54,7 +54,7 @@ HGF=~/.claude/skills/h5-game-factory/scripts/hgf.sh
 
 ### A1. 先问清四件事，别猜
 
-1. **题材与核心循环**：玩家做什么、资源怎么循环、卡成长的是什么（决定 `game-data.ts` 怎么填）。
+1. **题材与核心循环**：玩家做什么、资源怎么循环、卡成长的是什么（决定 `src/game/data/**` 怎么填）。
 2. **形态与模板**（用户说不出就按题材推荐，对照见 `references/templates.md`）：
    - 纯 2D 玩法（消除/塔防/2D 经营，需要画面内交互对象）→ `ui_flat`
    - 3D 场景 + 2D 界面（3D 展示/摆放，UI 是面板）→ `three_ui`
@@ -272,6 +272,6 @@ Harness 红线：
 5. 不改项目里的 `src/framework/hgf/`；改库回工厂、提版本、同步。
 6. 存档加字段不用迁移；改字段名/语义必须写迁移并升 `VERSION`。
 7. 广告发奖走 `RewardGate.claim()`，内购发货走 `deliverOnce()` 且只看 `resultCode`。
-8. 静态表 `game-data.ts` 运行时只读；`Object.freeze` / `as const`。
+8. 静态表 `src/game/data/**` 运行时只读；`game-data.ts` 只做聚合导出；`Object.freeze` / `as const`。
 9. 装了 CCGS harness 的项目必须保留 `docs/framework-lock.json`；版本升级/回滚都要显式同步。
 10. 面向用户的输出默认简体中文；命令、路径、代码标识符、状态 token 保持原文。

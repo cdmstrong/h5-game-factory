@@ -3,9 +3,10 @@
   "template": "ui_flat",
   "templateLabel": "扁平皮 · Phaser 4 + RexUI",
   "renderers": [
-    "render-phaser"
+    "render-phaser",
+    "ui-rex"
   ],
-  "syncedAt": "2026-11-30",
+  "syncedAt": "2026-12-09",
   "source": "h5-game-factory/framework/hgf",
-  "frameworkHash": "49e0d9c45304a524"
+  "frameworkHash": "62efcf7009c34757"
 }

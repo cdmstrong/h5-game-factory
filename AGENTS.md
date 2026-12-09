@@ -26,7 +26,7 @@
 5. **不新增全局单例**。要共享就放 runtime 或 platform。
 6. **不改 `src/framework/hgf/`**。要改库 → 回工厂改 → 同步 → 跑 smoke。
 7. **存档加字段不用迁移**（`fromDict` 给默认值）；**改字段名/语义必须写迁移**并把 `VERSION` +1。
-8. **`game-data.ts` 运行时只读**，不许在规则代码里改它。
+8. **`src/game/data/**` 运行时只读**；`game-data.ts` 只做聚合导出，不许在规则代码里改数据模块。
 9. **新页面必须挂进 smoke 断言**（页数 +1 + 能切过去），并补一张截图。
 10. **提交前跑 `npx vitest run` 与 `node scripts/verify.cjs`**，红了不许提交。
 11. **广告奖励走 `RewardGate.claim()`**，不许拿 `outcome === 'completed'` 直接发奖。
@@ -48,7 +48,7 @@
 
 | 位置 | 管什么 |
 |---|---|
-| `src/game/data/game-data.ts` | 全部数值 |
+| `src/game/data/**`（`game-data.ts` 为聚合入口） | 全部数值 |
 | `src/game/domain/tycoon-state.ts` | 玩法规则、`do_*`、存档字段 |
 | `src/game/pages/*.ts` | 页面（继承 `BasePage`） |
 | `src/theme/tokens.ts` | 配色、字号、间距 |
@@ -57,7 +57,7 @@
 
 | 位置 | 管什么 |
 |---|---|
-| `src/game/data/game-data.ts` | 全部数值：政策、事件、节奏 |
+| `src/game/data/**`（`game-data.ts` 为聚合入口） | 全部数值：政策、事件、节奏 |
 | `src/game/domain/mayor-state.ts` | 玩法规则、`do_*`、存档字段 |
 | `src/ui/*.tsx` | React 面板 |
 | `src/index.css` 的 `@theme` | 配色、字号 |
@@ -66,7 +66,7 @@
 
 | 位置 | 管什么 |
 |---|---|
-| `src/game/data/game-data.ts` | 全部数值 |
+| `src/game/data/**`（`game-data.ts` 为聚合入口） | 全部数值 |
 | `src/game/domain/shop-state.ts` | 玩法规则、`do_*`、存档字段 |
 | `src/game/scene/shop-scene.ts` | 3D 场景（光照、模型、动画） |
 | `src/ui/*.tsx` | React 面板 |
@@ -76,7 +76,7 @@
 
 | 位置 | 管什么 |
 |---|---|
-| `src/game/data/game-data.ts` | 全部数值：武器/9 升级/8 模块/9 怪+BOSS/波次表/20 关种子/每日/成就/事件 |
+| `src/game/data/**`（`game-data.ts` 为聚合入口） | 全部数值：武器/9 升级/8 模块/9 怪+BOSS/波次表/20 关种子/每日/成就/事件 |
 | `src/game/domain/highway-state.ts` | 玩法规则、命令处理、波次推进、双货币、成就、存档 |
 | `src/game/scene/highway-scene.ts` | 3D：公路炮台、InstancedMesh 敌人、BOSS 召唤/酸弹、弹道碰撞 |
 | `src/ui/HighwayHud.tsx` · `HighwayView.tsx` · `HomeScreen.tsx` | 战斗 HUD / Three 装配与特效层 / 首页菜单 |

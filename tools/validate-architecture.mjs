@@ -89,6 +89,29 @@ function resolveImport(fromFile, specifier) {
     return null;
 }
 
+/** 检查 game/data 目录：game-data.ts 只能是聚合入口。 */
+async function checkGameDataLayout(relPath, projectRoot) {
+    const violations = [];
+    const norm = relPath.split(path.sep).join('/');
+    const match = norm.match(/(^|\/)src\/game\/data\/([^/]+)\.ts$/);
+    if (!match) return violations;
+
+    const name = match[2];
+    const content = await readFile(path.join(projectRoot, relPath), 'utf8');
+    if (name === 'game-data') {
+        const meaningful = content
+            .split('\n')
+            .map((line) => line.trim())
+            .filter((line) => line && !line.startsWith('/*') && !line.startsWith('*') && !line.startsWith('*/') && !line.startsWith('//') && !line.startsWith('export * from'));
+        if (meaningful.length > 0) {
+            violations.push(`${relPath}  game-data.ts 只能做聚合导出，具体数值请拆到同目录模块`);
+        }
+        return violations;
+    }
+
+    return violations;
+}
+
 /** 检查一个文件，返回违规列表 */
 async function checkFile(relPath, projectRoot) {
     const violations = [];
@@ -101,6 +124,8 @@ async function checkFile(relPath, projectRoot) {
     }
 
     const layer = layerOf(relPath);
+
+    violations.push(...(await checkGameDataLayout(relPath, projectRoot)));
 
     // —— 规则 1：引擎无关层不许碰引擎 / UI 库
     if (layer === 'core' || layer === 'app' || layer === 'platform') {

@@ -44,6 +44,15 @@ node tools/hgf-sync.mjs <项目> --check   # 只查一个项目
 - 框架里删掉的文件，同步时在拷贝里也删掉
 - lock 记录 `frameworkVersion / renderers / frameworkHash / syncedAt`
 
+**`renderers` 存的是框架目录名，不是引擎名。** 合法值：
+`render-phaser` / `render-three` / `ui-rex` / `ui-react`（零引擎模板写 `[]`）。
+`new-game.mjs` 直接用 `keepFrameworkDirs` 生成它，两个工具共用同一份词汇。
+
+历史上这里写过 `['three', 'react']`（引擎名），`hgf-sync` 过滤后得到 `[]`，
+新项目第一次同步就删掉了 `render-three`，而 `ui-react/three-host.tsx` 还 import 着它。
+`hgf-sync` 现在带兼容映射（`three → render-three` 等），旧项目不会因为词汇不一致而丢目录；
+回归测试在 `tools/new-game-sync.test.ts`。
+
 **验证方式**：往拷贝里追加一行再跑 `--check`，能报 `内容不同：core/result.ts` 且 exit=1。
 
 ### `tools/new-game.mjs` · 脚手架

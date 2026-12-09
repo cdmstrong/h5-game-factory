@@ -12,7 +12,7 @@
 
 | 位置 | 管什么 |
 |---|---|
-| `src/game/data/game-data.ts` | 全部数值：商品、升级曲线、节奏 |
+| `src/game/data/**`（`game-data.ts` 为聚合入口） | 全部数值：商品、升级曲线、节奏 |
 | `src/game/domain/shop-state.ts` | 玩法规则、`do_*`、存档字段 |
 | `src/game/scene/shop-scene.ts` | 3D 场景：光照、模型、动画 |
 | `src/ui/*.tsx` | React 面板 |

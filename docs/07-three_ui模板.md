@@ -27,7 +27,7 @@ src/
 │   └── ui-react/              three-host · hooks · runtime-store
 ├── app/game.ts                单例装配（runtime + 存档 + store 绑定）
 ├── game/
-│   ├── data/game-data.ts      数值表
+│   ├── data/**                数值表（game-data.ts 聚合导出）
 │   ├── domain/shop-state.ts   玩法规则
 │   ├── scene/shop-scene.ts    3D 场景
 │   └── save-wiring.ts         存档接线
@@ -152,6 +152,19 @@ UI 本来就不该拿到完整的 runtime，这个收窄顺带把纪律落到了
 
 生成的是 `bg-shop-panel`（`--color-` 前缀被吃掉）。
 写成 `bg-panel` 会静默失效——没有 CSS、也没有报错。
+
+### 5. H5 防熄屏：Wake Lock + 静音视频兜底
+
+在部分小游戏宿主 WebView 中，`navigator.wakeLock.request('screen')` 不可用，长时间无触摸仍会熄屏。可运行的参照实现是 `zombie-highway/src/ui/HighwayView.tsx`：
+
+- 只在游戏进行中申请屏幕常亮：进入 `screen === 'game'` 时申请；离开游戏场景、页面隐藏或卸载时释放。
+- 先启动一个 1×1、静音、`loop`、`playsInline` 的 `<video>`（资源 `public/audio/keep-awake.mp4`），再尝试标准 Screen Wake Lock；Wake Lock 请求失败或 API 不存在时继续靠视频兜底。
+- 生命周期用 `visibilitychange` 和 `pagehide`：页面隐藏时释放，回前台重新申请；React 组件卸载时也要释放。Wake Lock 的 Promise 失败要吞掉或记录，不能让游戏初始化中断。
+- 静音视频只用于保持唤醒，不承载 BGM；页面隐藏时 BGM 应暂停，回前台再恢复。
+
+限制：这不是跨所有宿主保证常亮的 API。系统省电策略、宿主 WebView、用户权限和用户主动锁屏都可能让方案失效；视频自动播放也可能被拦截。需要在 233 App 的 Android/iOS 真机上，分别在锁屏超时和切后台/回前台场景下验证，不能只凭桌面浏览器或静态检查宣称通过。
+
+发布到渠道包时，把 `public/audio/keep-awake.mp4` 放进最终产物，并检查相对路径 `./audio/keep-awake.mp4` 在渠道包中可访问；不要使用中文文件名。
 
 ## 与 `ui_flat` 共用的东西
 

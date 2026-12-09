@@ -72,18 +72,19 @@ framework/hgf/          框架唯一真相，引擎无关
   platform/             storage · save-service · ads · iap
   platform/providers/   leyuan233（233 乐园渠道）
   render-three/         three-runtime · three-input · three-fallback
-  ui-react/             three-host · hooks · runtime-store
-  render-three/         three-runtime · three-input · three-fallback
+  render-phaser/        Phaser 基座占位（抽出时机：第二款 Phaser 游戏）
+  ui-rex/               RexUI 适配层占位（只服务 render-phaser）
   ui-react/             three-host · hooks · runtime-store
 
 templates/
   ui_flat/              形态 1：Phaser 4 + RexUI（GameShell + 3 页）
   three_ui/             形态 3：Three + React DOM（4 展台 + 面板）
+  three_wave/           形态 3/4：Three + React DOM（波次射击完整玩法）
   text_idle/            形态 5：React DOM 零引擎（政策 + 日记）
 
 city-world/             第一款用工厂生成的游戏（市长养成日记）
 
-spikes/                 两个已通过的可行性验证工程
+spikes/                 已通过的可行性验证工程（a/b/c + d2 Babylon 宿主）
 ```
 
 ## 两种形态共用同一层

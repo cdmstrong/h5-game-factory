@@ -33,16 +33,21 @@ framework/hgf/
 新建 `framework/babylon/` 等于再维护一套同步、版本锁定、依赖规则、smoke。
 放进 `framework/hgf/render-babylon/` 则复用全部现有机制，只需登记目录名。
 
-## 2. 先决条件：把基线刷绿
-
-开工前这两个必须是绿的，否则阶段 1 的验收分不清是谁的问题：
+## 2. 先决条件：把基线刷绿 —— ✅ 已达成
 
 ```bash
-node tools/hgf-sync.mjs --all --check    # 现在 4 个模板全红：leyuan233.ts 不同、taptap.ts 缺失
-npx vitest run                           # 现在红：framework/hgf/platform/providers/taptap.test.ts 5 条
+node tools/hgf-sync.mjs --all --check    # ✅ 4 个模板无漂移
+node tools/validate-architecture.mjs     # ✅ 工厂 + 4 个模板分层合规
+npx vitest run                           # ✅ 187 条全绿（11 个文件）
 ```
 
-`taptap.ts` / `taptap.test.ts` 与 `game-data` 拆分是同一批未提交改动，先单独提交。
+刷绿时修掉的问题（都在同一次提交里）：
+
+- `taptap.test.ts` 缺 `// @vitest-environment jsdom`，在 node 环境里 `window is not defined`
+- 那条"show 失败后重试一次"写死了微任务层数（`await Promise.resolve()` 两次），
+  改成 `vi.waitFor` 等真实调用次数
+- `taptap.ts` 与 `leyuan233.ts` 的渠道更新同步进四个模板的框架拷贝
+- `game-data` 拆分成 `data/**` 聚合入口（`game-data.ts` 只做 `export *`）
 
 ## 3. 阶段 0：两个 spike（不进 framework）
 
@@ -150,23 +155,40 @@ diff 能直接看出是渲染层的问题还是玩法的问题。
 `hashTree` 只算目标里已有的文件。所以**目录 + `RENDERER_DIRS` 同一个提交**时，
 现有 4 个模板的 `--check` 保持绿。反过来，先建目录后登记，4 个模板立刻全红。
 
-## 5. P0：lock 的 `renderers` 词汇必须统一
+## 5. P0：lock 的 `renderers` 词汇必须统一 —— ✅ 已修
 
-**不修这条，`babylon_wave` 第一次 sync 就会被删掉渲染层。**（已实测复现）
+**症状**（修之前实测复现）：`babylon_wave` 第一次 sync 就会被删掉渲染层。
 
 ```text
 new-game.mjs:64-65 / :345   写的是引擎名   renderers: ['three', 'react']
 hgf-sync.mjs:113            只认目录名     OPTIONAL_DIRS = ['render-phaser','render-three','ui-react']
-结果                        过滤后 [] → 删 render-three、塞回 ui-rex
+结果                        过滤后 [] → 删 render-three
                             ui-react/three-host.tsx 还 import 已删除的 ../render-three/three-runtime
 ```
 
-`templates/*/hgf_lock.json` 是手工改对的，所以一直没暴露。修法二选一：
+**修法**（两条都做了）：
 
-- **推荐**：`new-game.mjs` 直接写目录名（`['render-three','ui-react']`），与 `keepFrameworkDirs` 同源
-- 或者在 `detectRenderers` 里做映射表
+1. `new-game.mjs` 的 lock 直接抄 `keepFrameworkDirs`（`lockRenderersOf`），
+   不再维护第二个词汇表——两个列表就是上次漂移的来源。
+2. `hgf-sync.mjs` 加 `LEGACY_RENDERER_ALIASES` 兼容映射
+   （`three → render-three`、`react → ui-react` 等），旧项目不会因词汇不一致而丢目录；
+   "非空但全部无法识别"时退回目录探测。
 
-`babylon_wave` 写 `renderers: ['babylon']` 会同样中招，必须在阶段 1 一起修。
+**顺带修掉的两个同源问题**（都是 `new-game` 与 `hgf-sync` 对同一个目录认知不一致）：
+
+- `ui-rex` 加进 `RENDERER_DIRS`：之前 `new-game` 裁掉它、`hgf-sync` 又当框架文件补回来，
+  新项目首次 `--check` 必红。
+- 同步后补删改用 `OPTIONAL_DIRS` 而不是 `RENDERER_DIRS`，并在补删时一并处理
+  `OPTIONAL_FILES`：否则 `ui_flat`（无 React 依赖）会残留 `ui-react/three-host.tsx`，
+  `tsc` 报 `Cannot find module 'react'` 与 `Cannot find module '../render-three/...'`。
+
+**回归测试**：`tools/new-game-sync.test.ts`（5 条），覆盖 lock 词汇、
+新项目首次 `--check` 无漂移、渲染目录不被误删、零引擎模板、旧 lock 兼容。
+
+**新模板的契约**：`babylon_wave` 的 `keepFrameworkDirs` 写
+`['render-babylon', 'ui-react']`（如果做 React 宿主）或 `['render-babylon']`（原生 DOM），
+lock 会自动得到 `['render-babylon', ...]`。**不要**写 `renderers: ['babylon']`——
+那个字段现在没有手写入口了。
 
 ## 6. P1：`ui-dom` 的时机
 

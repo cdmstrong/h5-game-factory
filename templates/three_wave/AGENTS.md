@@ -15,7 +15,7 @@
 
 | 位置 | 管什么 |
 |---|---|
-| `src/game/data/game-data.ts` | 全部数值：武器/武器模式、9 项局内升级、8 个工坊模块、9 怪 + BOSS、波次表、20 关种子表、每日修饰、成就、波间事件、BOSS/击退/小怪成长参数 |
+| `src/game/data/**`（`game-data.ts` 为聚合入口） | 全部数值：武器/武器模式、9 项局内升级、8 个工坊模块、9 怪 + BOSS、波次表、20 关种子表、每日修饰、成就、波间事件、BOSS/击退/小怪成长参数 |
 | `src/game/domain/highway-state.ts` | 玩法规则：kill/leak/toxic/boss-hit/boss-killed/pickup-skill/choose-upgrade/buy-item/research-buy、波次推进、双货币、狂暴、成就、存档 |
 | `src/game/scene/highway-scene.ts` | 3D：公路与炮台、21+5 部件 InstancedMesh 敌人、BOSS 召唤/酸弹、毒区圆、弹道与碰撞、每帧特效 |
 | `src/ui/HighwayHud.tsx` | 战斗 HUD、暂停菜单、波间商店、升级三选一、胜利/失败面板 |
