@@ -31,3 +31,9 @@ Version-pinned engine API snapshots. **Always check here before using any
 engine API** — the LLM's training data predates the pinned engine version.
 
 Current engine: see `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/godot/VERSION.md`
+
+For an HGF-Web (H5) project the reference is
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/` — `VERSION.md`,
+`current-best-practices.md`, and `ENGINE-CHANNEL.md`. It is local: the "latest
+API" is the code in `${CLAUDE_PLUGIN_ROOT}/engines/hgf-web/framework/hgf/`, so
+never WebSearch for HGF APIs. Hard rules live in `rules/hgf-web/*.md`.

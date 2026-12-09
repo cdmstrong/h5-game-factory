@@ -101,6 +101,26 @@ These are hard constraints the eventual story must obey:
 - Cap particles/trails on constrained targets; set a minimum acceptable
   frame rate.
 
+**HGF-Web**: the render-only rule maps onto the framework's layering, and the
+framework gives it a mechanical guarantee.
+- **Where presentation code may live**: `src/ui/**`, `src/game/pages/**`,
+  `src/game/scene/**`, `src/scenes/**`. **Where it may not**: `src/game/domain/**`
+  (rules), `src/game/data/**` (read-only numbers), `src/framework/hgf/**`
+  (never). A feel change that touches domain is a mechanic change — stop and
+  surface it.
+- **How the UI reads state**: only through `runtime.getSnapshot()` /
+  `runtime.dispatch(command)`. Shake, flash, squash and trails are applied to
+  the rendered objects, never to the state the rules read.
+- **Time**: `GameRuntime` takes an injectable `now`, and time advances through
+  `Clock.advance(deltaMs)` (fixed steps, 50 ms frame clamp) or
+  `runtime.runSteps(n)`. Hit stop and slow-motion are presentation timing — keep
+  them out of the domain clock, or a "purely visual" slow-mo becomes a rule
+  change.
+- **Constrained target**: the phone browser. Cap particle and trail counts
+  against that, and remember Three has a single `requestAnimationFrame` inside
+  `ThreeHost` — a per-effect rAF is a hard-rule violation, not a technique.
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4–§5, §7, §10.
+
 ---
 
 ## Phase 5: Apply in Impact-Per-Effort Order
@@ -141,6 +161,23 @@ All must hold:
 If polish materially changes hazard readability or practical difficulty,
 rerun only the reachable balance/mechanic checks — not a full telemetry
 sweep by default.
+
+**HGF-Web**: run this phase in a real browser, not by reading code.
+- Start the dev server and drive the game with Playwright through the scripted
+  seams (`window.__<GAME>__` probes, `window.__HW_TEST__` hooks, `data-testid`
+  selectors); capture BEFORE / ACTION / AFTER `page.screenshot()` sequences for
+  each effect, at the template viewport and at a phone viewport with touch.
+- **"Identical before and after" is mechanically checkable here**: because the
+  clock is injectable, run the same scripted inputs with
+  `runtime.runSteps(n)` (or `page.clock`) before and after the pass and compare
+  the probe values. If a presentation-only change moves a domain number, it
+  reached the rules — find it before judging feel.
+- **Never validate timing with `waitForTimeout`.** A feel judgement taken after
+  a real-time wait is a judgement about the machine, not the game.
+- "Performance stays within budget" means the phone-browser target: check frame
+  timing at the phone viewport and the `npx vite build` size, not a desktop
+  frame counter.
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7, §10.
 
 ---
 

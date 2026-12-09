@@ -118,6 +118,15 @@ Note: in `solo` mode, director spawns (CD-PHASE-GATE, TD-PHASE-GATE, PR-PHASE-GA
 - [ ] `design/accessibility-requirements.md` exists with accessibility tier committed
 - [ ] `design/ux/interaction-patterns.md` exists (pattern library initialized, even if minimal)
 
+> **HGF-Web substitutions for this gate.** **HGF-Web**: the project is generated, not configured, and its verification stack ships with the template. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §3, §4, §6, §7. Read the following items this way:
+> - "Engine chosen (AGENTS.md Technology Stack is not `[CHOOSE]`)" → `.studio/technical-preferences.md` records `HGF-Web` with concrete `Rendering` / `Physics` / `Testing` values; the generated `AGENTS.md` has no `[CHOOSE]` section at all.
+> - "Engine reference docs exist in `docs/engine-reference/[engine]/`" → the plugin ships them at `docs/engine-reference/hgf-web/` (`VERSION.md`, `current-best-practices.md`, `ENGINE-CHANNEL.md`); they are never WebSearch-populated.
+> - "Test framework initialized … `tests/integration/`" → the template's own stack: `scripts/verify.cjs` (plus `verify-save.cjs` for `ui_flat`), `tests/unit/*.test.ts` where the template has them (`three_wave` has none), and domain tests run by vitest **in the engine root**, not in the project. A missing `tests/integration/` is not a gap for HGF; a missing or failing `verify.cjs` is.
+> - "CI/CD test workflow exists" → no template ships `.github/workflows/`; treat its absence as CONCERNS with the concrete command list (`npx tsc --noEmit` · `node scripts/verify.cjs` · `npx vite build`) as the equivalent gate, and do not FAIL on it.
+> - "No ADR references APIs listed in `…/deprecated-apis.md`" → HGF has no deprecated-API list; substitute the architecture validator `node "${CLAUDE_PLUGIN_ROOT}/engines/hgf-web/tools/validate-architecture.mjs" <项目目录>` (exit 0) plus `rules/hgf-web/*.md` compliance.
+> - "HIGH RISK engine domains (per VERSION.md)" → knowledge risk is always LOW for HGF-Web; the real risks are the HGF hard rules, so check each ADR against `rules/hgf-web/` instead.
+> - "Engine specialists" → there is no HGF engine specialist; routing is by directory ownership (ENGINE-CHANNEL §11).
+
 **Quality Checks:**
 - [ ] Architecture decisions cover core systems (rendering, input, state management)
 - [ ] Technical preferences have naming conventions and performance budgets set
@@ -142,6 +151,8 @@ A depends on B). If any cycle is detected (e.g. A→B→A, or A→B→C→A):
 - [ ] ADRs that touch post-cutoff engine APIs are flagged with Knowledge Risk: HIGH/MEDIUM
 - [ ] `/architecture-review` engine audit shows no deprecated API usage
 - [ ] All ADRs agree on the same engine version (no stale version references)
+
+**HGF-Web**: the first two items have no HGF equivalent — knowledge risk is always LOW and there is no deprecated-API list — so replace them with the checks above (architecture validator exit 0, `rules/hgf-web/` compliance) and read the pinned runtime version from `engines/hgf-web/framework/hgf/HGF_VERSION.txt`; "all ADRs agree on the same engine version" still applies against that file. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §1, §8.
 
 ---
 
@@ -218,6 +229,8 @@ A depends on B). If any cycle is detected (e.g. A→B→A, or A→B→C→A):
 - [ ] Playtest reports cover: new player experience, mid-game systems, and difficulty curve
 - [ ] Fun hypothesis from Game Concept has been explicitly validated or revised
 
+> **HGF-Web**: "test files in `tests/unit/` and `tests/integration/`" maps onto the template's stack — domain tests under `tests/unit/` (where the template has them; `three_wave` has none) run by vitest in the engine root, and the browser acceptance `scripts/verify.cjs` as the integration layer; a new page or panel must add an assertion there (and a screenshot to `shots/`). Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §7; rule: `rules/hgf-web/hgf-qa.md`.
+
 **Quality Checks:**
 - [ ] Tests are passing (run test suite via Bash)
 - [ ] No critical/blocker bugs in any bug tracker or known issues
@@ -261,6 +274,12 @@ A depends on B). If any cycle is detected (e.g. A→B→A, or A→B→C→A):
 - [ ] Build compiles and packages cleanly
 - [ ] Visual review evidence is screenshots of the actual build (not mockups); silhouette and 2-second-recognition tests recorded in the review report
 
+> **HGF-Web substitutions for this gate.** **HGF-Web**: the release candidate is a static Vite build and its evidence is browser screenshots. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §7, §10.
+> - "Smoke check passes cleanly on the release candidate build" → `npx tsc --noEmit` clean, `node scripts/verify.cjs` exit 0 with zero `pageerror` / `console.error`, and `npx vite build` exit 0.
+> - "Performance targets met across all target platforms" → there is one target class, a phone browser: check the `vite build` output size (the phone has to download it) and that the game is playable at a phone viewport with touch. Do not accept a desktop-only check.
+> - "Font coverage verified for all supported languages" → glyphs must come from fonts bundled under `public/fonts/`; a browser has no system-font fallback.
+> - "Build compiles and packages cleanly" → `dist/` from `npx vite build`; note the bundle size in the report.
+
 ---
 
 ## 3. Run the Gate Check
@@ -293,6 +312,8 @@ cross-GDD consistency check failed and must be resolved before advancing.
 - For performance checks: `Read` technical-preferences.md and compare against any
   profiling data in `tests/performance/` or recent `/perf-profile` output
 - For localization checks: `Grep` for hardcoded strings in `src/`
+
+**HGF-Web**: there is no test runner in the project — run the acceptance script (`node scripts/verify.cjs`, with a dev server on the template's port) as the test suite, and for localization run the engine-root tools `i18n-lint.mjs` / `i18n-check.mjs` against the project instead of grepping for table keys. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §7.
 
 ### Cross-Reference Checks
 - Compare `design/gdd/` documents against `src/` implementations
@@ -518,6 +539,7 @@ Based on the verdict, suggest specific next steps:
 - **GDDs not cross-reviewed?** → `/review-all-gdds` (run after all MVP GDDs are individually approved)
 - **Cross-GDD consistency issues?** → fix flagged GDDs, then re-run `/review-all-gdds`
 - **No test framework?** → `/test-setup` to scaffold the framework for your engine
+  (**HGF-Web**: the template already ships `scripts/verify.cjs` and `tests/unit/` — run `/smoke-check`, which has an HGF branch, instead of scaffolding a second runner)
 - **No QA plan for current sprint?** → `/qa-plan sprint` to generate one before implementation begins
 - **Missing ADRs?** → `/architecture-decision` for individual decisions
 - **No master architecture doc?** → `/create-architecture` for the full blueprint

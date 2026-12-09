@@ -11,6 +11,12 @@ major engine subsystems. All design agents and templates are grounded in
 established game design theory (MDA Framework, Self-Determination Theory,
 Flow State, Bartle Player Types). Use whichever engine set matches your project.
 
+For **H5 / web games** the plugin bundles its own engine channel, **HGF-Web**
+(Vite + TypeScript + Phaser 4 / Three.js / React 19, four project templates, no
+engine binary to install). It has no engine-specialist agent: its truth is the
+`h5-game-factory` skill, `rules/hgf-web/*`, and
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md`.
+
 ## How to Use
 
 ### 1. Understand the Hierarchy
@@ -68,6 +74,7 @@ Ask yourself: "What department would handle this in a real studio?"
 | Write Godot C# code | `godot-csharp-specialist` |
 | Create Godot shaders | `godot-shader-specialist` |
 | Build GDExtension modules | `godot-gdextension-specialist` |
+| Build an H5 / web game (HGF-Web) | Use the `h5-game-factory` skill — no engine specialist; routing is by directory (`src/game/domain` → `gameplay-programmer`, `src/game/data` → `systems-designer`, `src/ui` / `src/game/pages` → `ui-programmer`, `src/game/scene` → `technical-artist`) |
 | Plan live events and seasons | `live-ops-designer` |
 | Write patch notes for players | `community-manager` |
 | Brainstorm a new game idea | Use `/brainstorm` skill |
@@ -79,7 +86,8 @@ Ask yourself: "What department would handle this in a real studio?"
 | `/start` | First-time onboarding — asks where you are, guides you to the right workflow |
 | `/help` | Context-aware "what do I do next?" — reads your current phase and artifacts |
 | `/project-stage-detect` | Analyze project state, detect stage, identify gaps |
-| `/setup-engine` | Configure engine + version, populate reference docs |
+| `/setup-engine` | Configure engine + version, populate reference docs (HGF-Web: reads the bundled local reference, no web lookup) |
+| `/h5-game-factory` | Generate an H5 project from a template, add pages/panels, run verify, sync the framework |
 | `/adopt` | Brownfield audit and migration plan for existing projects |
 | `/brainstorm` | Guided game concept ideation from scratch |
 | `/game-market-research` | Validate the market before committing — per-platform sizing, competitor map, positioning |
@@ -146,10 +154,10 @@ Ask yourself: "What department would handle this in a real studio?"
 | `/team-qa` | Orchestrate full QA team cycle — test plan, test cases, smoke check, sign-off |
 | `/qa-plan` | Generate a QA test plan for a sprint or feature |
 | `/bug-triage` | Re-prioritize open bugs, assign to sprints, surface systemic trends |
-| `/smoke-check` | Run critical path smoke test gate before QA hand-off (PASS/FAIL) |
+| `/smoke-check` | Run critical path smoke test gate before QA hand-off (PASS/FAIL). HGF-Web: `npx vitest run` + `node scripts/verify.cjs` + `npx vite build` |
 | `/soak-test` | Generate a soak test protocol for extended play sessions |
 | `/regression-suite` | Map coverage to GDD critical paths, flag gaps, maintain regression suite |
-| `/test-setup` | Scaffold test framework + CI pipeline for the project's engine (run once) |
+| `/test-setup` | Scaffold test framework + CI pipeline for the project's engine (run once). HGF-Web: extend the template's `scripts/verify.cjs` and `tests/unit/` instead |
 | `/test-helpers` | Generate engine-specific test helper libraries and factory functions |
 | `/test-flakiness` | Detect flaky tests from CI history, flag for quarantine or fix |
 | `/test-evidence-review` | Quality review of test files and manual evidence — ADEQUATE/INCOMPLETE/MISSING |
@@ -243,6 +251,12 @@ If you already have a game concept and engine choice:
 
 1. **Set up the engine** — Run `/setup-engine [engine] [version]`
    (e.g., `/setup-engine godot 4.6`) — also creates technical preferences
+   - **For an H5 / web game**: the project is generated, not configured. Run
+     `/h5-game-factory` (it calls `hgf.sh new <模板> <目录> "<游戏名>"` for one of
+     `ui_flat` / `three_ui` / `three_wave` / `text_idle`, then `npm install`), then
+     `/game-studios-init`, then `/setup-engine` to record `HGF-Web` in
+     `.studio/technical-preferences.md`. See
+     `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §3.
 2. **Write the Game Pillars** — delegate to `creative-director`
 3. **Decompose into systems** — Run `/map-systems` to enumerate systems and dependencies
 4. **Design each system** — Run `/design-system [system-name]` for GDDs in dependency order

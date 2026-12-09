@@ -48,6 +48,11 @@
       godot-csharp-specialist      -- C#: .NET patterns, [Signal] delegates, async, type-safe node access
       godot-shader-specialist      -- Shaders: Godot shading language, visual shaders, VFX
       godot-gdextension-specialist -- Native: C++/Rust bindings, GDExtension, build systems
+
+    HGF-Web (H5) -- no engine specialist. Truth = h5-game-factory skill + rules/hgf-web/*;
+    route by directory: src/game/domain -> gameplay-programmer, src/game/data -> systems-designer,
+    src/ui + src/game/pages -> ui-programmer, src/game/scene -> technical-artist.
+    src/framework/hgf is a read-only runtime copy (change engines/hgf-web, then hgf-sync).
 ```
 
 ### Legend
@@ -85,6 +90,7 @@ art-dir = art-director
 | accessibility-specialist | ux-designer (accessible patterns), ui-programmer (implementation), qa-tester (a11y testing) |
 | [engine]-specialist | engine sub-specialists (delegates subsystem-specific work) |
 | [engine] sub-specialists | (advises all programmers on engine subsystem patterns and optimization) |
+| HGF-Web (no specialist) | lead-programmer routes by directory: `gameplay-programmer` (`src/game/domain`), `systems-designer` (`src/game/data`), `ui-programmer` (`src/ui`, `src/game/pages`), `technical-artist` (`src/game/scene`); `src/framework/hgf/**` is never delegated — it is a read-only copy |
 | live-ops-designer | economy-designer (live economy), community-manager (event comms), analytics-engineer (engagement metrics) |
 | community-manager | (works with producer for approval, release-manager for patch note timing) |
 

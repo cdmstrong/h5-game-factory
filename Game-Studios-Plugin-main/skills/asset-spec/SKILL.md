@@ -204,6 +204,8 @@ Spawn specialist agents based on review mode. **Issue all Task calls simultaneou
 
 **Collect both responses before Phase 4.** If any conflict exists between art-director and technical-artist (e.g., art-director specifies 4K textures but technical-artist flags the engine budget requires 512px), surface it explicitly — do NOT silently resolve.
 
+**HGF-Web**: the technical-artist's engine brief changes — the engine is HGF-Web with its runtime version pinned in `engines/hgf-web/framework/hgf/HGF_VERSION.txt` (never WebSearch), there is no LOD / occlusion system and no physics backend, so LOD requirements are N/A unless the asset is a Three.js mesh used in `src/game/scene/`; every visual spec must name its final path under the project's `public/assets/` (art is copied there from `assets/art/`), fonts must be bundled, and audio stays description-only because the framework has no audio service. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §1, §9, §11.
+
 ---
 
 ## Phase 4: Compile and Review

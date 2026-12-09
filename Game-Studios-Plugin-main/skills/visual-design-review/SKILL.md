@@ -42,6 +42,17 @@ Re-runnable per screen or system.
   direction: note as a CONCERNS-level gap, review what exists, and point at
   the authoring skill.
 
+**HGF-Web**: in polish scope the screenshots come from a real browser, not an
+engine window — start the dev server (`npx vite --port <模板端口> --strictPort &`)
+and capture with Playwright (`page.screenshot()`; `scripts/verify.cjs` already
+writes `shots/*.png`). Capture each required moment as a BEFORE / ACTION / AFTER
+sequence at the template's design resolution, plus one **phone viewport with
+touch** (`hasTouch: true`, `deviceScaleFactor: 2`) for anything input- or
+layout-related. Decouple game time with `page.clock` or `runtime.runSteps(n)`
+before capturing a timing-sensitive moment — a screenshot taken after a
+`waitForTimeout` shows whatever the machine happened to reach.
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7, §10.
+
 ---
 
 ## Phase 1: The Checklist (8 sections)
@@ -70,6 +81,15 @@ evidence pointing at the specific screenshot or document line.
 - No element from the style-prohibition list appears.
 - Consistency beats brilliance: no beautiful-but-off-world element.
 
+**HGF-Web**: the project's style rules are enforceable in code — colours and
+sizes come only from theme tokens (`theme/tokens.ts`, or the Tailwind `@theme`
+block in `src/index.css`) and numbers only from `formatNumber()`. A hard-coded
+hex value or font size in `src/ui/**`, `src/game/pages/**` or
+`src/game/scene/**` is a Style FAIL regardless of how it looks, and it names the
+file to fix. Also check that any art the manifest lists is actually present
+under `public/assets/` — art that exists only in `assets/art/` is not on screen.
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §5, §9.
+
 ### 4. Visual Hierarchy
 - The most important information is the most visually dominant (size,
   contrast, position, motion).
@@ -97,12 +117,27 @@ evidence pointing at the specific screenshot or document line.
   only check that visual and audio agree on **when** and **how strongly**,
   not redesign sound.
 
+**HGF-Web**: the framework ships no audio service and the templates contain no
+audio files, so "audio events align with visual feedback" is N/A until the
+project adds audio — say N/A with that reason, do not mark it PASS. If audio
+exists, check the project keeps **one** player only (Phaser Audio for the Phaser
+form; a WebAudio wrapper for the React forms — never both at once).
+
 ### 8. UI / UX Layering
 - UX decisions (interaction, information architecture) lead; UI styling
   follows — verify UI did not override UX intent.
 - Every interactive component's states (default/hover/active/disabled/
   loading/empty/error) are visually distinct.
 - Motion/animation in UI matches the game's register and pacing.
+
+**HGF-Web**: the primary input is touch, so the "hover" state does not exist on
+the target surface — a component whose only affordance is hover, or whose hit
+area is smaller than a fingertip, is a FAIL. Phaser buttons must use a separate
+`Rectangle` for input rather than a hit area computed on a `Container` (the
+known trap: the button looks tappable and does nothing) — verify by tapping at
+the phone viewport, not by reading code. Also check the "UI shows a number"
+cases: every displayed number must come from `formatNumber()`, and every colour
+and size from theme tokens.
 
 ---
 
@@ -115,6 +150,13 @@ Where the game runs (polish scope):
   object's role be identified in 2 seconds?
 - Colorblind spot check: hue-only role assignments fail; hue must pair with
   value, shape, or position.
+
+**HGF-Web**: "the busiest gameplay frame" must be produced deterministically —
+drive the game to that state with scripted input (`window.__HW_TEST__` hooks in
+`three_wave`, `data-testid` selectors, probe values) and capture it, rather than
+hoping a real-time run passes through it. In a React form, a screenshot is the
+only evidence of what the player sees: a `page.screenshot()` of the DOM, not a
+reading of component state.
 
 ---
 

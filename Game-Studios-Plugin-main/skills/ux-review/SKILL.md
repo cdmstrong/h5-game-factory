@@ -107,6 +107,8 @@ Run all checks against a `ux-spec.md`-based document.
 - [ ] No interaction requires mouse-like precision on gamepad
 - [ ] Focus order is defined (Tab order for keyboard, d-pad order for gamepad)
 
+**HGF-Web**: the platform is a phone browser with touch as primary and no Gamepad API, so the PC and console rows above are N/A — the spec must instead show hit areas sized for a finger, no verb that needs hover / right-click / drag-to-aim, and the template's design size (`ui_flat` 720×1280, `three_wave` 652×1156, `text_idle` 420×860 portrait; `three_ui` 1280×800 landscape) as the layout reference. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §10.
+
 **Data Architecture**
 - [ ] No data element has "UI" listed as the owner (UI must not own game state)
 - [ ] Update frequency is specified for all real-time data (not just "realtime" —

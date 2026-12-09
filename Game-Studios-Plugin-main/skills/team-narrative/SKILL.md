@@ -85,6 +85,8 @@ Delegate in parallel:
 - **localization-lead**: Validate i18n compliance — check string key naming conventions, flag any strings with hardcoded formatting that won't survive translation, verify character limit headroom for languages that expand (German/Finnish typically +30%), confirm no cultural assumptions in text that would need locale-specific variants
 - **world-builder**: Finalize canon levels for all new lore entries
 
+**HGF-Web**: "string keys (not raw strings)" works differently — the Chinese source text is the key, passed as a literal to the `t()` wrapper (the `i18n-lint` tool rejects non-literals), new strings go in `src/game/i18n-dict.ts`, numbers go through `fmt()`, and the checks are `node engines/hgf-web/tools/i18n-lint.mjs <项目目录>` and `i18n-check.mjs <项目目录> [--strict]`. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §6.
+
 ## Error Recovery Protocol
 
 If any spawned agent (via Task) returns BLOCKED, errors, or cannot complete:

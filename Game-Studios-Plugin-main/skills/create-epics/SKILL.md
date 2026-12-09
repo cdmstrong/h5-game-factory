@@ -73,6 +73,13 @@ Read for in-scope systems:
 - `docs/architecture/tr-registry.yaml` — for tracing requirements to ADR coverage
 - `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/[engine]/VERSION.md` — engine name, version, risk levels
 
+**HGF-Web**: read `docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` alongside
+VERSION.md, and the project's `AGENTS.md` "一个游戏只改这几处" table — an epic for
+an HGF system is scoped to those files (`src/game/domain/`, `src/game/data/`,
+pages/panels/scene, theme), not to the framework. `Engine Risk` is `LOW` for every
+HGF epic; do not carry a HIGH/MEDIUM risk over from a Godot-era ADR. Details:
+ENGINE-CHANNEL §1, §4 (same file as above).
+
 Report: "Loaded [N] GDDs, [M] ADRs, engine: [name + version]."
 
 ---

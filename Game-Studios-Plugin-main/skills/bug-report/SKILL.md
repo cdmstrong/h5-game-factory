@@ -78,6 +78,8 @@ If no argument is provided, ask the user for a bug description before proceeding
 [Any additional context or observations]
 ```
 
+**HGF-Web**: fill `Platform` with the browser and viewport actually used (the template's design size, or a phone viewport with touch) and add the template name plus the runtime version from `hgf_lock.json`; `Logs` is the `pageerror` / `console.error` text captured by Playwright, and `Visual` is a `shots/*.png` path from `page.screenshot()` together with the probe value (`window.__*__`) that showed the wrong state. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §7.
+
 ---
 
 ## Phase 2B: Analyze Mode

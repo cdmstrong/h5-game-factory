@@ -121,6 +121,22 @@ Otherwise, use this quick-reference first, then read the full path details below
 
 **Rule of thumb:** "Does this feel right?" → Engine. "Are these rules interesting?" → Paper. "Is this logic correct?" → HTML or Paper.
 
+**HGF-Web**: the three-way split collapses to two. A browser is not a compromise
+for this engine — it *is* the engine's runtime — so the "browser latency lies
+about feel" objection applies only to a hand-written HTML prototype, not to a
+generated HGF project. For `Engine: HGF-Web`:
+- **Engine path** = generate a project from the matching template
+  (`hgf.sh new <模板> <目录> "<名字>"`, then `npm install`) and build the
+  hypothesis in it. No engine to install; the output is a Vite project the user
+  opens at `npx vite --port <端口>`. See
+  `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §2–§3, §6.
+- **HTML path** = still a single throwaway `prototype.html` for a rules-only
+  hypothesis where standing up a project is wasted effort.
+- **Paper path** = unchanged.
+- Use the Engine path when the hypothesis is about touch feel, layout at a phone
+  viewport, or anything the template's own `scripts/verify.cjs` can assert —
+  those cannot be judged from a standalone HTML file.
+
 ### Path: HTML (browser-playable)
 
 **Best for:** Puzzle games, card games, turn-based strategy, word games, idle games,
@@ -178,6 +194,17 @@ reaching a playable state, stop. The scope is too large or the question is wrong
 Reframe the hypothesis and simplify aggressively, or switch to Paper path.
 
 **Output:** A minimal runnable engine project in `prototypes/[name]-concept/`.
+
+**HGF-Web**: "requires engine installed and running" does not apply — the
+generator produces a complete Vite project and the only setup is `npm install`.
+The loop is: generate from the template that matches the hypothesis
+(`ui_flat` / `three_ui` / `three_wave` / `text_idle`), change only the files the
+template's generated `AGENTS.md` lists, and verify with `npx tsc --noEmit` +
+`node scripts/verify.cjs` against `npx vite --port <端口> --strictPort &`.
+Evidence is `page.screenshot()` frames from that browser session (the template's
+`verify.cjs` already writes `shots/*.png`), plus a phone viewport with touch for
+anything input-related. A prototype that is not worth a generated project stays
+on the HTML path. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §2–§3, §6–§7.
 
 **Lighter alternative — Love2D (Lua):** If the project engine (Godot, Unity, Unreal)
 feels too heavy to stand up for a throwaway build, consider Love2D — a minimal 2D
@@ -328,6 +355,13 @@ Iterate until the prototype is playable. Each loop:
 1. User runs → reports errors or observations
 2. Agent fixes errors or adjusts the mechanic
 3. Repeat until playable or sunk cost rule triggers
+
+**HGF-Web**: the agent can run this loop itself rather than waiting for the user
+to paste errors — `npx tsc --noEmit` reports type errors, and
+`node scripts/verify.cjs` against `npx vite --port <端口> --strictPort &` reports
+runtime and assertion failures with screenshots under `shots/`. Read those
+before asking the user to look; only hand over the URL for the part that needs a
+human's feel.
 
 ### HTML path: single output
 

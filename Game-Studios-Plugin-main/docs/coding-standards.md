@@ -64,3 +64,4 @@ All stories must have appropriate test evidence before they can be marked Done:
   - **Godot**: `godot --headless --script tests/gdunit4_runner.gd`
   - **Unity**: `game-ci/unity-test-runner@v4` (GitHub Actions)
   - **Unreal**: headless runner with `-nullrhi` flag
+  - **HGF-Web**: `npx tsc --noEmit` · `node scripts/verify.cjs` (browser acceptance via Playwright; needs a dev server on the template's port) · `npx vite build`. Domain unit tests run in the engine root (`cd engines/hgf-web && npx vitest run`) because the generated project has no vitest. No template ships a `.github/workflows/` file. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §7.

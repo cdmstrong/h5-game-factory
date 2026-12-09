@@ -105,6 +105,7 @@ The test plan should cover:
 - **Manual QA Scope**: which stories need manual walkthrough and what to validate
 - **Out of Scope**: what is explicitly not being tested this cycle and why
 - **Entry Criteria**: what must be true before QA can begin. Always include: (1) Smoke check PASS or PASS WITH WARNINGS report exists at `production/qa/smoke-*.md`, (2) build is stable (no crashes on launch), (3) all Must Have stories have Status: in-progress or done in `production/sprint-status.yaml`. Add any sprint-specific criteria beyond these.
+  **HGF-Web**: criterion (2) means `node scripts/verify.cjs` exits 0 against a running dev server with zero `pageerror` / `console.error` entries — there is no separate "launch" to observe. Also require `npx tsc --noEmit` clean and `npx vite build` green (`rules/hgf-web/hgf-qa.md`), and name the template port and URL env var so the QA run uses the same server. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7.
 - **Exit Criteria**: what constitutes a completed QA cycle (all stories PASS or FAIL with bugs filed)
 
 Ask: "May I write the QA plan to `production/qa/qa-plan-[sprint]-[date].md`?"
@@ -129,6 +130,18 @@ Each test case set should include:
 - **Expected Result**: what should happen
 - **Actual Result**: field left blank for the tester to fill in
 - **Pass/Fail**: field left blank
+
+**HGF-Web**: add three fields to every test case, because "I clicked it and it
+worked" is not a record anyone can re-check later.
+- **Evidence**: the `page.screenshot()` path(s) — BEFORE / ACTION / AFTER — from a
+  Playwright run against the dev server.
+- **Viewport**: the template's design size, or "phone viewport with touch" for
+  anything input- or layout-related.
+- **State read from**: the probe or selector that shows the outcome
+  (`window.__<GAME>__`, `data-testid`, or the `check(...)` name in
+  `scripts/verify.cjs`). Steps must name the element the way the script can find
+  it — `data-testid` or design coordinates for a Phaser canvas button.
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7, §10.
 
 Present the test cases to the user for review before execution. Group by story.
 

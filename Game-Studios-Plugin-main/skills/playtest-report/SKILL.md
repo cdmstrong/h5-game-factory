@@ -39,6 +39,15 @@ Generate this template and output it to the user:
 - **Input Method**: [KB+M / Gamepad / Touch]
 - **Session Type**: [First time / Returning / Targeted test]
 
+**HGF-Web**: `Platform` is "Phone browser (portrait, <W>×<H>)" or "Desktop
+browser" — there is no native build — and `Input Method` is Touch or KB+M (the
+templates do not wire the Gamepad API). Add these two lines:
+- **Evidence**: [paths to `page.screenshot()` frames, BEFORE / ACTION / AFTER]
+- **Time control**: [`page.clock` | `runtime.runSteps(n)` | real time]
+
+A playtest whose observations rest on real-time waits is not evidence of timing
+or feel. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §7, §10.
+
 ## Test Focus
 [What specific features or flows were being tested]
 
@@ -64,6 +73,12 @@ Generate this template and output it to the user:
 ## Bugs Encountered
 | # | Description | Severity | Reproducible |
 |---|-------------|----------|-------------|
+| 1 | [what happened] | [High/Medium/Low] | [Yes/No/Steps] |
+
+**HGF-Web**: add an `Evidence` column — the screenshot path plus any `pageerror`
+/ `console.error` text captured from the browser console — and a `Where` column
+(`src/...`) when known. A bug with no frame or log is an observation, not a
+reproducible bug.
 
 ## Feature-Specific Feedback
 ### [Feature 1]
@@ -76,6 +91,10 @@ Generate this template and output it to the user:
 - **Time per area**: [Breakdown]
 - **Items used**: [What and when]
 - **Features discovered vs missed**: [List]
+
+**HGF-Web**: the numbers come from the page's own probes — `window.__<GAME>__`
+snapshots read through Playwright — plus the `check(...)` results from
+`scripts/verify.cjs`. Do not report a number that no probe or log produced.
 
 ## Overall Assessment
 - **Would play again?** [Yes/No/Maybe]

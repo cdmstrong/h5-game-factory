@@ -133,16 +133,39 @@ Assemble the full QA plan document. Use this structure:
 | [story title] | UI | Interaction walkthrough | Manual step-through |
 | [story title] | Config/Data | Data validation test | Spot-check in-game values |
 
+<!-- HGF-Web: the project has a flat tests/unit/ (no per-system dirs), no
+     tests/integration/, and a browser acceptance script. Use these rows. -->
+<!-- | [story title] | Logic | Unit test — `tests/unit/[domain].test.ts` | None | -->
+<!-- | [story title] | Integration | `check(...)` in `scripts/verify.cjs` | Smoke check | -->
+<!-- | [story title] | Visual/Feel | None (not automatable) | `shots/*.png` from Playwright + lead sign-off | -->
+<!-- | [story title] | UI | `data-testid` / probe-driven Playwright check | Phone-viewport walkthrough | -->
+<!-- | [story title] | Config/Data | Config self-consistency test in `tests/unit/` | Spot-check via `window.__*__` probe | -->
+
+**HGF-Web**: there is no `tests/integration/` and no per-system directory — domain
+tests are flat `tests/unit/*.test.ts` next to the template's own (`three_wave`
+has none), and anything that needs a real page is a `check(name, ok, detail)`
+assertion in `scripts/verify.cjs` (plus `verify-save.cjs` for `ui_flat`). A new
+page or panel must be asserted there and get a screenshot under `shots/`
+(`rules/hgf-web/hgf-qa.md`). Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7.
+
 ---
 
 ## Automated Tests Required
 
 ### [Story Title] — [Type]
 **Test file path**: `tests/[unit|integration]/[system]/[story-slug]_test.[ext]`
+<!-- HGF-Web: `tests/unit/[domain].test.ts` for a domain rule, or
+     "new `check(...)` in `scripts/verify.cjs`" when the criterion needs a real page. -->
 **What to test**:
 - [Specific formula or rule from the GDD Formulas section]
 - [Each named state transition or decision branch]
 - [Each side effect that should or should not occur]
+
+<!-- HGF-Web: add these HGF-specific cases where they apply. -->
+<!-- - Offline settlement: `runtime.settleOffline(lastSeenMs)` with an injected `now` -->
+<!-- - Save round-trip: `state.toDict()` → `State.fromDict(...)`; the saved form is packed by `packSave` / `migrate` in `core/save.ts`, so a renamed field needs a migration step and `SAVE_VERSION` +1 -->
+<!-- - Time-driven rules: advance with `runtime.runSteps(n)`, never real timers -->
+<!-- - UI rules that must hold: numbers only from `formatNumber()`, colours/sizes only from theme tokens -->
 
 **Edge cases to cover**:
 - Zero/minimum input values (e.g., 0 damage, empty inventory)
@@ -190,6 +213,11 @@ Critical paths to verify before any QA hand-off for this sprint:
 
 *Smoke tests are verified by the developer via `/smoke-check`. Reference this
 list when running that skill.*
+
+<!-- HGF-Web: items 1, 2 and 5 are `verify.cjs` assertions (boot with zero
+     pageerror / console.error, session start, save → reload → restore);
+     "target hardware" is the template's phone viewport with touch, and the
+     bundle size from `npx vite build` is part of item 6. -->
 
 ---
 

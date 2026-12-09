@@ -81,6 +81,14 @@ Read `docs/architecture/architecture-traceability.md` if it exists.
 
 Report: "Loaded [N] ADRs. [M] reference [gdd filename]."
 
+**HGF-Web**: most GDD changes land on code rather than on an ADR, because the
+template already fixes the foundation. So also flag, for each changed rule: the
+`src/game/data/**` table that holds its numbers, the `src/game/domain/` command
+(`do_*`) that implements it, and — when the change renames a save field or
+changes its meaning — that a migration with `VERSION` +1 is now required (adding
+a field is not). Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5.
+
 ---
 
 ## 5. Impact Analysis

@@ -183,6 +183,8 @@ to the story header to enable test evidence gate enforcement in future stories."
 
 Any BLOCKING test evidence gap prevents the COMPLETE verdict in Phase 6.
 
+**HGF-Web**: "run it via Bash" means the HGF toolchain — `npx tsc --noEmit`, `node scripts/verify.cjs` (plus `verify-save.cjs` for `ui_flat`) against a dev server on the template's port, and `npx vite build`; domain unit tests run with vitest from the engine root because vitest is not installed in the project, and `three_wave` has none. A Visual/Feel or UI screenshot is a `page.screenshot()` PNG under `shots/`. A story that adds a page or panel is not COMPLETE until `scripts/verify.cjs` asserts it and a screenshot exists. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §7.
+
 ---
 
 ## Phase 4: Check for Deviations

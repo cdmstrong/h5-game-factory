@@ -1,6 +1,6 @@
 ---
 name: "web-export"
-description: "Builds a browser-playable Web export and ensures shipped text renders, bundling a redistributable font only if declared languages need one. Invoke when a finished local game must go to the Web."
+description: "Builds a browser-playable Web export and ensures shipped text renders, bundling a redistributable font only if declared languages need one. Invoke when a finished local game must go to the Web. Not for HGF-Web projects — those are already Web builds with bundled fonts, and this skill stops immediately for them."
 ---
 
 # Web Export
@@ -10,6 +10,22 @@ description: "Builds a browser-playable Web export and ensures shipped text rend
 It owns exactly one concern: **making the game's own text renderable in a browser.** It runs that concern end to end, and stops.
 
 > **A skipped run is a success.** For a Latin-only game this skill should do nothing at all and say so. Do not invent work to justify the invocation.
+
+---
+
+## Phase 0a — HGF-Web: nothing to do here
+
+**HGF-Web**: the browser build *is* the game and the template already bundles its fonts, so this skill has nothing to add — stop here. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §1, §9, §10.
+
+Detect it before anything else: `.studio/technical-preferences.md` has `- **Engine**: HGF-Web`, or the project root has `hgf_lock.json` / `package.json` + `src/framework/hgf/`.
+
+When it is HGF-Web, report and exit:
+
+> `Engine is HGF-Web — the project is already a Web build (Vite) with fonts bundled in public/fonts/. Nothing to export. Skipping.`
+
+Do not run Phase 1–6 for an HGF-Web project. In particular there are no export templates, no engine binary, no "export all resources" filter, and no separate font-wiring step — `vite build` is the export, and a font this skill would add is instead copied into `public/fonts/` and declared with `@font-face` in the project's CSS. If an HGF-Web project shows missing glyphs, that is a **font-coverage bug in the project** (a new language or character with no bundled font) — report it and point at `/localize`; do not "export" around it.
+
+Everything below applies to Godot / Unity / Unreal projects only.
 
 ---
 

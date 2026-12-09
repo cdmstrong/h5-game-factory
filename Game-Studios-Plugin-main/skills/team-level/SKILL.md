@@ -123,6 +123,8 @@ Spawn the `art-director` agent with the finalized layout from Step 2:
 - Specify VFX needs that are specific to this area's layout (weather volumes, particles, atmospheric effects)
 - Flag any locations where the layout creates visual direction conflicts with the Step 1 targets — surface these as production risks
 
+**HGF-Web**: "weather volumes" and engine lighting setups have no HGF counterpart to configure — there is no engine built-in render-pipeline configuration, LOD or occlusion system — so express them as art direction plus per-frame effects in `src/game/scene/` (the only place game code may import Three) or in the Phaser page for `ui_flat`, and keep the area's asset list small enough for a phone download; each asset must land in `public/assets/` to be in the build. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §9, §10, §11.
+
 Spawn the `accessibility-specialist` agent in parallel to:
 - Review the level layout for navigation clarity (can players orient themselves without relying on color alone?)
 - Check that critical path signposting uses shape/icon/sound cues in addition to color

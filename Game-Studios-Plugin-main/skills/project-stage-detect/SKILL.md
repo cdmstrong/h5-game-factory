@@ -39,6 +39,8 @@ Analyze project structure and content:
 - Check for core/, gameplay/, ai/, networking/, ui/ directories
 - Estimate lines of code (rough scale)
 
+**HGF-Web** (`.studio/technical-preferences.md` says `HGF-Web`, or `hgf_lock.json` exists): the source tree is the template's, not the generic layout — `src/framework/hgf/` is a read-only runtime copy and must be excluded from the file count and from "major systems"; game code lives in `src/game/{data,domain,pages,scene}`, `src/ui`, `src/scenes`, `src/theme`. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §8. Tests are `scripts/verify*.cjs` plus `tests/unit/*.test.ts` where the template has them (`three_wave` has none), and a `hgf_lock.json` mismatch against `src/framework/hgf/HGF_VERSION.txt` is a gap worth reporting.
+
 **Production Artifacts** (`production/`):
 - Check for active sprint plans
 - Look for milestone definitions
@@ -72,6 +74,8 @@ auto-detect using these heuristics (check from most-advanced backward):
 | **Production** | `src/` has 10+ source files, active development |
 | **Polish** | Explicit only (set by `/gate-check` Production → Polish gate) |
 | **Release** | Explicit only (set by `/gate-check` Polish → Release gate) |
+
+**HGF-Web**: a freshly generated template already ships 10–17 game source files (28–37 with the framework copy), so the "<10 / 10+ source files" split would call a brand-new project Production. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §3, §4. For HGF, count game files only (exclude `src/framework/hgf/`) and treat the template's own files as scaffolding, not as "active development": a project with nothing under `design/gdd/` beyond what was authored for it and no closed stories is Pre-Production at most. Prefer `production/stage.txt` when it exists.
 
 ### 3. Collaborative Gap Identification
 

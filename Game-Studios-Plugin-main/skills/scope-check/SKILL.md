@@ -44,6 +44,16 @@ Check what has actually been implemented or is in progress:
 
 ## Phase 3: Compare Original vs Current Scope
 
+**HGF-Web**: code that came with the template is not scope — a generated project
+already contains the game loop, save/migration, i18n, number formatting, ads/IAP
+seams, a ready-made shell (`ui_flat`: `game-shell.ts` + `BasePage`; the React
+templates: their own view component), and `scripts/verify.cjs`. Count only the
+game's own additions (`src/game/**`, `src/ui/**`, `src/game/pages/**`,
+`src/game/scene/**`) and the verification work they imply. Flag separately, as
+out-of-scope rather than creep, any change under `src/framework/hgf/**` — that
+copy is read-only and must be made in the engine root and synced. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §8.
+
 Produce the comparison report:
 
 ```markdown

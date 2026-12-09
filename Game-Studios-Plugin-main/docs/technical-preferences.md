@@ -2,6 +2,9 @@
 
 <!-- Populated by /setup-engine. Updated as the user makes decisions throughout development. -->
 <!-- All agents reference this file for project-specific standards and conventions. -->
+<!-- HGF-Web (H5): /setup-engine fills Rendering / Physics / Testing / Forbidden Patterns / Allowed Libraries -->
+<!-- from the chosen template — see ${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md §1, §5, §6. -->
+<!-- Do not hand-write those fields for an HGF project; leave the placeholders and run /setup-engine. -->
 
 ## Engine & Language
 
@@ -64,6 +67,9 @@
 <!-- Written by /setup-engine when engine is configured. -->
 <!-- Read by /code-review, /architecture-decision, /architecture-review, and team skills -->
 <!-- to know which specialist to spawn for engine-specific validation. -->
+<!-- HGF-Web: there is no engine specialist. Routing is by directory ownership — gameplay-programmer (src/game/domain), -->
+<!-- systems-designer (src/game/data), ui-programmer (src/ui, src/game/pages), technical-artist (src/game/scene). -->
+<!-- The truth is the h5-game-factory skill + rules/hgf-web/*; see ENGINE-CHANNEL.md §11. -->
 
 - **Primary**: [TO BE CONFIGURED — run /setup-engine]
 - **Language/Code Specialist**: [TO BE CONFIGURED]

@@ -30,6 +30,18 @@ Identify files and modules that would need to change:
 
 ## Phase 3: Analyze Complexity Factors
 
+**HGF-Web**: before counting anything, subtract what the template already ships —
+a generated project has a working game loop, save/migration, i18n, number
+formatting, ads/IAP seams, a ready-made shell (`ui_flat`: `game-shell.ts` +
+`BasePage`; the React templates: their own view component), and browser
+verification (`scripts/verify.cjs`). None of that is work to estimate. What
+remains is the game's own `domain` rules, `data` tables, and pages/panels, plus a
+verification step per change (`npx tsc --noEmit` · `node scripts/verify.cjs` ·
+`npx vite build`). "Touches core/engine code" means `src/framework/hgf/**`, which
+is read-only — a task that needs a framework change goes back to the engine root
+and is not a normal estimate. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §3, §4, §6, §8.
+
 **Code Complexity:**
 - Lines of code in affected files
 - Number of dependencies and coupling level

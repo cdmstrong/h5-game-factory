@@ -32,6 +32,26 @@ If no subcommand is provided, output usage and stop. Verdict: **FAIL** — missi
 
 ---
 
+## HGF-Web — the string model is different
+
+**HGF-Web**: there are no `assets/data/strings/*.json` tables and no `[category].[subcategory].[description]` keys — the Chinese source text *is* the key, looked up at runtime by `t()` / `tFormat()` from `src/framework/hgf/core/i18n.ts`, and every new string is added to `src/game/i18n-dict.ts`. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §6.
+
+Apply these substitutions in every mode below when the engine is HGF-Web (`.studio/technical-preferences.md` says `HGF-Web`, or the project has `hgf_lock.json`):
+
+| This skill assumes | HGF-Web reality |
+|---|---|
+| Source locale is English (`en`) | Source locale is **简体中文** (`zh`); `t('中文原文')` returns the text unchanged for `zh` and looks it up in the dictionary for other locales |
+| String table in `assets/data/strings/` | No table files — the dictionary lives in `src/game/i18n-dict.ts` (`extendDict(locale, extra)`); untranslated strings fall back to the Chinese text, so a missing entry is silent, not an error |
+| Keys like `ui.hud.health_label` | The key is the source string itself; placeholders go through `tFormat('模板 {n}', locale, n)` |
+| Scan for strings not wrapped in `tr()` / `GetText` | Scan for strings not wrapped in `t()` / `tFormat()` (or the template's `this.tr` wrapper in `ui_flat`) |
+| Validate by reading table files | Validate with the engine-root tools: `node "${CLAUDE_PLUGIN_ROOT}/engines/hgf-web/tools/i18n-lint.mjs" <项目目录>` (fails on non-literal arguments to `t()` — a dynamic key can never be translated) and `node "${CLAUDE_PLUGIN_ROOT}/engines/hgf-web/tools/i18n-check.mjs" <项目目录> [--strict]` (untranslated strings; `--strict` exits 1) |
+| Locale stored by the engine | Locale persists in `localStorage` under `hgf:locale`; the UI toggle carries `data-testid="locale-toggle"`, which is what the browser verification uses |
+| "Encoding — font atlas supports them" | No font atlas: glyph coverage comes from the fonts bundled in `public/fonts/` (templates ship Noto Sans SC) — a new script needs a new bundled font, because a browser has no system-font fallback (ENGINE-CHANNEL §9, §10) |
+
+Modes that do not apply to HGF-Web as written: `extract` (there is no table to diff — instead list the Chinese strings that are missing from `src/game/i18n-dict.ts` for the target locale and propose the `extendDict` entries), and `vo-pipeline` unless the project actually ships recorded voice files (the templates ship none). `brief`, `cultural-review`, `freeze`, `qa` apply unchanged in substance, with the source locale and table path substituted as above.
+
+---
+
 ## Phase 2A: Scan Mode
 
 Search `src/` for hardcoded user-facing strings:
@@ -302,6 +322,8 @@ Grep patterns to check:
 - Any `HBoxContainer`, `LinearLayout`, `HorizontalBox` nodes — verify layout_direction settings
 - String concatenation with `+` near dialogue or UI code
 
+**HGF-Web**: there is no engine RTL flag — HGF ships no RTL layout layer, so RTL is a design decision for the project's own CSS/canvas code, and the only bundled fonts are Noto Sans SC (no Arabic/Hebrew shaping). Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §9, §10. For an HGF-Web project, treat "no RTL support exists" as the starting fact and check instead: are layouts driven by CSS logical properties (or explicit direction) rather than hardcoded left/right; do canvas-drawn texts (Phaser `Text`, Three sprites) get re-laid out at all; and which font would cover the script — it must be added under `public/fonts/` and declared with `@font-face`. Shipping an RTL locale on HGF is a BLOCKING finding until a font and a direction strategy exist.
+
 Report findings. Flag BLOCKING issues (content unreadable without fix) vs ADVISORY (cosmetic improvements).
 
 Ask: "May I write this RTL check report to `production/localization/rtl-check-[date].md`?"
@@ -422,6 +444,7 @@ Ask: "May I write this localization QA report to `production/localization/loc-qa
 - RTL support must be designed in from the start — retrofitting RTL layout is expensive
 - Cultural review is required for any locale where the game will be sold commercially
 - VO scripts must include director notes — raw dialogue lines produce flat recordings
+- **HGF-Web**: the source locale is 简体中文 and the key is the source string; "never modify translation files directly" means proposing `extendDict` entries for `src/game/i18n-dict.ts`, never editing `src/framework/hgf/core/i18n.ts` (the framework copy is read-only — see the HGF-Web section above)
 
 ### Recommended Workflow
 

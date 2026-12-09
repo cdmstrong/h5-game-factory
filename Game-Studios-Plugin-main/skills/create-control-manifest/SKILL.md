@@ -41,6 +41,13 @@ status. Re-run whenever new ADRs are accepted or existing ADRs are revised.
   forbidden API entries
 - Read `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/[engine]/current-best-practices.md` if it exists
 
+**HGF-Web**: `deprecated-apis.md` does not exist; read `VERSION.md`,
+`current-best-practices.md` and `ENGINE-CHANNEL.md`, and add
+`${CLAUDE_PLUGIN_ROOT}/rules/hgf-web/*.md` (architecture / ui / qa /
+monetization) to the inputs — they are the project's hard rules and belong in
+this manifest as Required / Forbidden entries sourced to the rule file. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §5.
+
 Report: "Loaded [N] Accepted ADRs, engine: [name + version]."
 
 ---
@@ -95,6 +102,14 @@ Combine rules that apply to all layers:
 ### From technical-preferences.md forbidden patterns:
 - Copy any "Forbidden Patterns" entries directly
 
+**HGF-Web**: "From deprecated-apis.md" has no source — write the Forbidden APIs
+section as `None (HGF-Web has no deprecated-API list; the forbidden list is
+rules/hgf-web/*.md)` and put those rules under Required / Forbidden entries with
+`source: rules/hgf-web/<file>.md`. Also carry the per-layer import table from
+ENGINE-CHANNEL §4 and the verification commands from §6 (same file as above) into the manifest; do
+not invent a draw-call budget the engine does not have. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §6.
+
 ---
 
 ## 4. Present Rules Summary Before Writing
@@ -148,6 +163,13 @@ Apply the verdict:
 ---
 
 ## 5. Write the Control Manifest
+
+**HGF-Web**: in the format below, replace the "Forbidden APIs" section with
+"Hard Rules (rules/hgf-web)" listing each hard rule with its source file, and
+add a "Verification before commit" line (`npx tsc --noEmit` ·
+`node scripts/verify.cjs` · `npx vite build` ·
+`node engines/hgf-web/tools/validate-architecture.mjs <项目目录>`). Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §5, §6.
 
 Use `AskUserQuestion`:
 - Prompt: "May I write the Control Manifest?"

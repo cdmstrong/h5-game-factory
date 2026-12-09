@@ -67,6 +67,12 @@ Read all inputs appropriate to the mode:
 - `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/[engine]/deprecated-apis.md`
 - All files in `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/[engine]/modules/`
 
+**HGF-Web**: only `VERSION.md`, `current-best-practices.md` and
+`ENGINE-CHANNEL.md` exist under `docs/engine-reference/hgf-web/` — read those
+three, plus the project's `AGENTS.md` and `rules/hgf-web/*.md`; the other paths
+are absent, not empty. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §1, §5.
+
 ### Project Standards
 - `.studio/technical-preferences.md`
 
@@ -319,6 +325,17 @@ Post-Cutoff API Conflicts:
   - ADR-0004 and ADR-0007 both use [API] with incompatible assumptions
 ```
 
+**HGF-Web**: the version check is against `hgf_lock.json` /
+`engines/hgf-web/framework/hgf/HGF_VERSION.txt`, not a vendor release; there is
+no `deprecated-apis.md` and no post-cutoff API to verify. Replace those two
+checks with the ones HGF actually has: (1) every ADR's `Knowledge Risk` is `LOW`
+and `Post-Cutoff APIs Used` is `None`; (2) no ADR contradicts a hard rule in
+`rules/hgf-web/*.md` or the layer table in ENGINE-CHANNEL §4 (same file as
+above); (3) any ADR that
+adds a library names it in `Allowed Libraries` and passes
+`node engines/hgf-web/tools/validate-architecture.mjs <项目目录>`. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5, §6.
+
 ---
 
 ### Engine Specialist Consultation
@@ -332,6 +349,12 @@ After completing the engine audit above, spawn the **primary engine specialist**
   3. Flag ADRs that make assumptions about engine behaviour that differ from the actual pinned version
 
 Incorporate additional findings under `### Engine Specialist Findings` in the Phase 5 output. These feed into the final verdict — specialist-identified issues carry the same weight as audit-identified issues.
+
+**HGF-Web**: skip this consultation and write "Engine Specialist Findings: N/A —
+HGF-Web has no engine specialist agent." The substitute second opinion is
+mechanical: run `node engines/hgf-web/tools/validate-architecture.mjs <项目目录>`
+(when ADRs touch imports) and re-read the ADRs against `rules/hgf-web/*.md`.
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §11.
 
 ---
 
@@ -368,6 +391,14 @@ The GDD should be revised before its system enters implementation.
 
 If no revision flags are found, write: "No GDD revision flags — all GDD assumptions
 are consistent with verified engine behaviour."
+
+**HGF-Web**: post-cutoff API behaviour cannot be the trigger here. The equivalent
+triggers are a hard rule in `rules/hgf-web/*.md` that a GDD's mechanic would
+break (state mutated outside `domain/`, a second state source, a second
+`requestAnimationFrame`, numbers formatted in the page, hard-coded colours), or a
+GDD that assumes something the template does not provide (an engine physics
+backend, an audio service, a bundled font it has not packaged). Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §5, §9, §11.
 
 Before asking, display the proposed change inline — show the current systems-index row for each flagged GDD and the proposed updated row side by side so the user can see exactly what will change.
 

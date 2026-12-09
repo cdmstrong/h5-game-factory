@@ -105,6 +105,8 @@ Read all sprint reports for sprints within this milestone from `production/sprin
 |---|--------|-------|----------|
 ```
 
+**HGF-Web**: `Test Coverage` has no percentage to read off the HGF toolchain as shipped — report the vitest pass count (engine root) and the `verify.cjs` assertion result instead, and say plainly that `three_wave` has no unit tests; `Performance` is judged by what a phone has to download (`vite build` output) and by what was observed at a phone viewport, since there is no engine binary to profile. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §10, §11.
+
 ---
 
 ## Phase 3b: Producer Risk Assessment

@@ -1,7 +1,7 @@
 ---
 name: auto-game-in-sleep
 description: "Fully autonomous unattended game production run (auto-game-in-sleep — 'make the game while you're not at the keyboard'). Chains every studio workflow from concept to polished game, makes all decisions on the user's behalf (logged for audit), tests the running game itself on the local build, iterates until quality bars are met, and leaves a report for when you return. Game languages (array) and project-doc language are configurable. Use when the user wants a hands-off / non-interactive / fully automatic run — e.g. 'auto-game-in-sleep', 'autopilot', 'run the whole pipeline yourself', '睡一觉醒来游戏做好', '一晚上自动做完游戏', '不要问我，全部自己决定'."
-argument-hint: "[resume | fresh] [— review: solo|lean|full] [— testing: native|headless] [— game-lang: 简体中文,English] [— docs-lang: 简体中文] [— engine: Godot] [— target: Desktop,Web] [— debug: native] [— dim: 2D|3D|both] [— dev-lang: GDScript|C#|both] [— input: keyboard+touch] [— perf: none|defaults] [— art: svg] [— vision: auto|native|mcp] [— score: 9]"
+argument-hint: "[resume | fresh] [— review: solo|lean|full] [— testing: browser|native] [— game-lang: 简体中文,English] [— docs-lang: 简体中文] [— engine: HGF-Web|Godot] [— target: Web|Desktop,Web] [— debug: browser|native] [— dim: 2D|3D|both] [— dev-lang: TypeScript|GDScript|C#|both] [— input: touch|keyboard+touch] [— perf: none|defaults] [— art: svg|generate] [— vision: auto|native|mcp] [— score: 9]"
 user-invocable: true
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, TodoWrite, Agent, Skill
 ---
@@ -37,13 +37,15 @@ quality bars, artifact paths) applies unchanged.
 
 **Defaults are the strictest configuration.** A bare `/auto-game-in-sleep`
 with no arguments runs everything below at full strictness (full reviews,
-native testing, unbounded rounds). Each constant below states its own
+browser testing on HGF-Web / native testing on other engines, unbounded rounds).
+Each constant below states its own
 default; the em-dash flags only *relax* from that baseline — never assume a
 lenient default.
 
 > 💡 These are defaults. Override by telling the skill, e.g.
 > `/auto-game-in-sleep — review: solo` or `/auto-game-in-sleep fresh —
-> testing: headless`.
+> engine: Godot` (native pipeline) or `/auto-game-in-sleep — engine: HGF-Web`
+> (browser pipeline, the default).
 
 - **NO TIME CAP.** This skill imposes no time limit and you must not invent
   one. Run until the pipeline is complete or genuinely blocked. How long that
@@ -60,46 +62,59 @@ lenient default.
   is written in: GDDs, art bible, ADRs, architecture, UX specs, review and
   playtest reports, the decision log, and the return report. This is the
   language *you* read, and it is independent of the game's own language.
-- **ENGINE = Godot** (default location: the project root directory; if Godot
-  is not present there, download it to that path) — the engine to configure
-  when the project has none set. This location note applies only to the Godot
-  default; when `ENGINE` is overridden with another engine, it no longer
-  applies. Passed to `/setup-engine`. If an engine is already configured in
+- **ENGINE = HGF-Web** — the engine to configure when the project has none set.
+  Passed to `/setup-engine`. If an engine is already configured in
   `.studio/technical-preferences.md`, the run respects it; otherwise it
-  configures `ENGINE`. Godot is the default because its 2D pipeline, headless
-  mode, and export tooling give the fastest unattended iteration.
-- **Web delivery is out of scope for this pipeline.** Producing a browser build,
-  and the font packaging a browser build may require, belongs to the standalone
-  `/web-export` skill. This pipeline targets a build that runs on the local
-  machine: it does not bundle browser-specific assets, serve a web build, or
-  verify one. When the user wants a Web build, run `/web-export` after this
-  pipeline finishes.
-- **TARGET_PLATFORMS = [Desktop, Web]** — the platforms this game ships on.
-  Element `[0]` is the **primary** platform: it is what every build and
-  verification step in this pipeline targets, and the local machine is both the
-  development and the verification environment. Later entries are **export
-  targets** — the project must stay exportable to them (no desktop-only
-  assumptions baked into gameplay code), but this pipeline does not build or
-  verify them. Browser packaging, and the font work a browser build may need,
-  belongs to `/web-export`. Passed to `/setup-engine` as the platform answer.
-  **The `Web` entry includes mobile browsers** — the game must be playable on a
-  phone browser, so the Web export is a genuinely supported surface, not a
-  courtesy build: touch-playable, correctly scaled at phone aspect ratios, and
-  small enough for a phone to realistically download. Verifying it means testing
-  at a **phone viewport with touch**, not only in a desktop browser window.
+  configures `ENGINE`. Override with `— engine: Godot` (or Unity / Unreal) to
+  run the native pipeline instead.
+  HGF-Web is the default because it needs **no engine binary and no editor**: a
+  template is a complete Vite project, verification is a real browser driven by
+  Playwright, and the delivery target (a phone browser) is the same thing the
+  pipeline tests. The whole HGF channel — directory ownership, commands, ports,
+  testing and evidence, art/audio placement, what does not exist — is
+  `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md`.
+  **Read that file before the first HGF step and whenever a step's engine
+  behavior is in doubt; do not substitute Godot habits for it.**
+- **HGF-Web changes the shape of several steps below.** The engine is not
+  downloaded or launched: the project is **generated** by
+  `engines/hgf-web/tools/new-game.mjs` (via
+  `${CLAUDE_PLUGIN_ROOT}/skills/h5-game-factory/scripts/hgf.sh new <模板> <目录> "<游戏名>"`),
+  then `npm install`, then `/game-studios-init`. Everything that says "engine
+  binary", "headless", "native window", "export templates" or "movie capture"
+  has an HGF equivalent in the Test Loop; use that, never the Godot wording.
+- **Web delivery is IN scope when `ENGINE == HGF-Web`** — the browser build *is*
+  the game, so this pipeline builds it, serves it, and verifies it in a browser.
+  The standalone `/web-export` skill stays the route for a **non-HGF** engine
+  that needs a browser build (export templates + font packaging); for HGF-Web,
+  `/web-export` has nothing to add and must not be run as a phase.
+  For `ENGINE == Godot` (or other native engines) the old rule still holds: Web
+  delivery is out of scope for this pipeline and belongs to `/web-export` after
+  the pipeline finishes.
+- **TARGET_PLATFORMS = [Web]** when `ENGINE == HGF-Web` (HGF delivers Web only —
+  there is no native target to list). `Web` here means **a phone browser first,
+  a desktop browser second**: touch-playable, correct at the template's design
+  resolution (portrait for `ui_flat` / `three_wave` / `text_idle`), and small
+  enough for a phone to realistically download. Verifying it means testing at a
+  **phone viewport with touch**, not only a desktop window. For non-HGF engines
+  the default stays `[Desktop, Web]` with `Desktop` primary.
 - **DIMENSION = 2D** — `2D` | `3D` | `both`. Decides the engine's scene and
   render setup, the art pipeline, and what a performance profile even means.
-  Passed to `/setup-engine` as the "what kind of game" answer.
+  Passed to `/setup-engine` as the "what kind of game" answer. **For HGF-Web,
+  `DIMENSION` selects the template** (ENGINE-CHANNEL §2): `2D` → `ui_flat` (or
+  `text_idle` when there is no canvas at all); `3D` / `both` → `three_ui`, or
+  `three_wave` when the concept has waves / enemy advance / shooting / tower
+  defence. If the concept's genre contradicts `DIMENSION`, the template choice
+  wins — journal the override.
   **Consistency check:** `3D` or `both` is **incompatible** with
   `ART_METHOD = svg` — an SVG→PNG sprite pipeline is 2D-only. If the two
   conflict, stop and resolve it before building anything; never produce a
   mismatched pipeline silently.
-- **DEV_LANGUAGE = GDScript** — the language the game is written in. For
-  `ENGINE == Godot`: `GDScript` | `C#` | `both`. Default `GDScript` — it is
-  Godot-native, iterates fastest, and needs no .NET SDK, which keeps an
+- **DEV_LANGUAGE = TypeScript** when `ENGINE == HGF-Web` (fixed by the stack;
+  record it). For `ENGINE == Godot`: `GDScript` | `C#` | `both`, default
+  `GDScript` — Godot-native, iterates fastest, needs no .NET SDK, which keeps an
   unattended run simple (`both` is an advanced setup requiring the .NET SDK
-  alongside Godot). For non-Godot engines use that engine's primary language
-  (Unity → C#, Unreal → C++/Blueprint) and record it.
+  alongside Godot). For other non-Godot engines use that engine's primary
+  language (Unity → C#, Unreal → C++/Blueprint) and record it.
   `/setup-engine` normally **blocks** on this question — it asks which language
   to use *before* showing the proposed Technology Stack — but an engine argument
   skips that, so this constant is the answer. **The choice propagates widely:**
@@ -107,19 +122,25 @@ lenient default.
   file-extension routing in `technical-preferences.md`, and it determines which
   test framework is even usable (GUT is GDScript-only). Choose once, record it,
   and keep every later step consistent with it.
-- **PHYSICS_BACKEND = jolt** — which physics backend to configure. When
-  `ENGINE == Godot` and the game is `3D` or `both`, use **Jolt** (Godot's default
-  3D physics since 4.6). For a pure-2D project the choice does not arise —
-  Godot's 2D physics is separate — but **record that fact in
-  `technical-preferences.md` instead of leaving the field blank**. For non-Godot
-  engines use the engine's own default. Either way the value is recorded, never
-  left as `[TO BE CONFIGURED]`.
-- **PRIMARY_INPUT = keyboard+touch** — the dominant input method(s), passed to
-  `/setup-engine` as given. **This is a constraint, not a label:** with
-  keyboard+touch as primary, no core mechanic may require a mouse — a
-  cursor-driven verb (drag, aim, place-at-pointer) is out of spec and must be
-  redesigned, or this constant overridden. Gamepad support is not set here;
-  derive it from `TARGET_PLATFORMS` using `/setup-engine`'s own mapping table.
+- **PHYSICS_BACKEND = none** when `ENGINE == HGF-Web` — no template ships an
+  engine physics backend; collision and movement are hand-written in `domain/`
+  (pure TS) or in the Three scene. **Record that fact in
+  `technical-preferences.md`** (with which template, see `/setup-engine`'s HGF
+  Rendering/Physics table) instead of leaving the field blank or writing `jolt`.
+  When `ENGINE == Godot` and the game is `3D` or `both`, use **Jolt** (Godot's
+  default 3D physics since 4.6). For a pure-2D Godot project the choice does not
+  arise — Godot's 2D physics is separate — but record that. For other engines use
+  the engine's own default. Either way the value is recorded, never left as
+  `[TO BE CONFIGURED]`.
+- **PRIMARY_INPUT = touch** when `ENGINE == HGF-Web` (the phone browser is the
+  primary surface; `keyboard+touch` only for the landscape `three_ui` template
+  when the concept is desktop-first). Passed to `/setup-engine` as given.
+  **This is a constraint, not a label:** with touch as primary, no core mechanic
+  may require a mouse — a cursor-driven verb (hover, drag, aim, right-click,
+  place-at-pointer) is out of spec and must be redesigned, or this constant
+  overridden. Gamepad support is not set here; derive it from
+  `TARGET_PLATFORMS` using `/setup-engine`'s own mapping table (HGF: `None` —
+  the templates do not wire the Gamepad API).
 - **TOUCH_SUPPORT = full** — whether the game is fully playable by touch. `full`
   whenever touch is a primary input; otherwise `partial` or `none`.
 - **PERF_BUDGET = none** — whether this run imposes performance budgets
@@ -135,17 +156,24 @@ lenient default.
   budget" **cannot** mean "never checked on a phone". At minimum, observe the
   game on a phone-class viewport/device and confirm it is not unplayable; if it
   is, that is a bug to fix under the debug discipline, not an accepted
-  trade-off.
-- **RUN_MODE = native** — how the running game is driven and observed. `native`
-  = run the built game on the local machine (a window is fine; it may flash
-  briefly). Logic and balance are verified by headless assertion runs; visuals
-  and feel by native frame capture. **No browser and no browser-automation skill
-  is required by this pipeline.**
-- **NATIVE_CAPTURE = movie** — how visual evidence is produced: run the game
-  windowed with frame-sequence recording (Godot: `--write-movie <dir>/frame.png
-  --fixed-fps <n> --quit-after <frames>`). Frames land on disk directly, with no
-  tiling artifacts and no base64 round-trip. **A headless run cannot capture
-  frames** — it uses a dummy renderer — so capture always needs a real window.
+  trade-off. **For HGF-Web this is always the case**: the bundle must stay
+  downloadable on a phone — read `vite build` output size every sprint and treat
+  a jump as a finding, even under `none`.
+- **RUN_MODE = browser** when `ENGINE == HGF-Web` — the running game is driven
+  and observed in a **real browser via Playwright** (the templates already
+  depend on it): logic by vitest/verify assertions, visuals and feel by
+  `page.screenshot()` frame sequences. There is no engine window and no
+  "headless engine". `native` remains the value for Godot / Unity / Unreal (run
+  the built game on the local machine; a window is fine).
+- **NATIVE_CAPTURE = screenshot-sequence** when `ENGINE == HGF-Web` — visual
+  evidence is a BEFORE / ACTION / AFTER sequence of `page.screenshot()` PNGs
+  written to disk (Playwright writes files directly; no base64 round-trip).
+  Time is decoupled with Playwright's `page.clock` or by calling
+  `runtime.runSteps(n)` through `page.evaluate` — never by `waitForTimeout`
+  (see the Test Loop). For Godot the value is `movie`:
+  `--write-movie <dir>/frame.png --fixed-fps <n> --quit-after <frames>`; a
+  headless Godot run cannot capture frames (dummy renderer), so capture there
+  always needs a real window.
 - **ART_METHOD = svg** — how art assets are actually produced. Default is a
   self-contained, no-image-model pipeline:
   - `svg` (default) — for each asset spec: (1) keep the AI-generation prompt in
@@ -181,6 +209,14 @@ lenient default.
     when a cloud image model is configured and you want model-produced art
     over vector art. Late additions use the same `/art-generate` route —
     never a separate ad-hoc path.
+  - **For HGF-Web, the produced pixels need one extra step: place them.**
+    Generated or drawn art lands in `assets/art/**` first, then is **copied
+    into the project's `public/assets/`** (or the template's `public/`) so Vite
+    serves it; a file that exists only under `assets/art/` is not in the game.
+    The domain layer never imports image files. Record the public path in the
+    manifest. Fonts follow the same rule — the browser has no system-font
+    fallback, and the templates already bundle `public/fonts/NotoSansSC-*.otf`;
+    a new font must be packaged the same way.
 - **VISION = auto|native|mcp** — how the run sees images. Do not let the model guess. The value here is the authority; there is no "if it has vision" self-test.
   - `auto` (default) — probe once at startup: try native image read first (direct `Read` of image files / captured frames); if unavailable, try the vision MCP. If neither exists, this is a **blocking** error — log `blocked` and stop the art/playtest sub-flow; do not degrade silently.
   - `native` — force direct image read. If the host cannot read images, log `blocked` as a hard error; do not silently skip visual checks.
@@ -196,9 +232,12 @@ lenient default.
   真实可玩性 ≥ 9). Never invent a round limit.
 - **SCORE_THRESHOLD = 9** — overall score (0–10) that ends the adversarial
   review loop, combined with the `真实可玩性 ≥ 9` hard gate.
-- **TESTING = native** — `native` = run the built game on the local machine and
-  capture evidence from it (rule 2 in full), backed by headless assertion runs
-  for logic. Never choose `off`.
+- **TESTING = browser** when `ENGINE == HGF-Web` — run the project in a real
+  browser through Playwright (`node scripts/verify.cjs` plus the run's own
+  capture scripts) and take evidence from it, backed by `npx vitest run` in the
+  engine root for logic. For Godot / Unity / Unreal the value is `native`: run
+  the built game on the local machine, backed by headless assertion runs. Never
+  choose `off`.
 - **RESUME = auto** — resume an interrupted run when state exists; `fresh`
   forces a new run; `resume` forces continuing.
 
@@ -295,9 +334,12 @@ You have no user. Every point where a workflow skill says *"use AskUserQuestion"
 ### 2. Test the running game yourself
 
 "Code compiles" is not "the game works". At every checkpoint listed in the
-Test Loop below, you produce a build, run it on the local machine, and observe
-it yourself — logic via headless assertion runs, visuals and feel via native
-frame capture. No browser is involved. Details in **The Test Loop**.
+Test Loop below, you produce a build, run it, and observe it yourself — logic
+via assertion runs, visuals and feel via frame capture. **How** depends on
+`ENGINE`: for HGF-Web that means a real browser driven by Playwright (the
+project's own `scripts/verify.cjs` plus your capture scripts); for Godot and
+other native engines it means the built game on the local machine with headless
+assertion runs and native frame capture. Details in **The Test Loop**.
 
 ### 3. Chain the pipeline — never stop between workflows
 
@@ -422,10 +464,31 @@ If the project has no concept yet, you are the studio today. Do, in order:
    strong core verb, 2–3 systems deep, genre with proven fun patterns.
    Write `design/gdd/game-concept.md` with an explicit scope tier table and
    mark the **full tier** as the target. Announce it in the journal.
+   **When `ENGINE == HGF-Web`**, the concept must fit what the four templates
+   can carry (ENGINE-CHANNEL §2): an H5-scale loop, touch-first verbs, portrait
+   play. A concept that needs a cursor verb, a desktop-only control scheme, or
+   an open world is out of spec — pick a different concept now, not a workaround
+   later.
 2. **Review mode**: if `production/review-mode.txt` is absent, write `lean`
    (directors at phase gates only — quality control without per-skill pauses).
 3. **Stage file**: write the current stage to `production/stage.txt`.
-4. Continue into The Pipeline at the Concept phase.
+4. **Project scaffold (HGF-Web only)**: if the workspace has no `hgf_lock.json`
+   and no `package.json`, generate the project — do not hand-write a Vite setup:
+
+   ```bash
+   HGF="${CLAUDE_PLUGIN_ROOT}/skills/h5-game-factory/scripts/hgf.sh"
+   "$HGF" new <模板> . "<游戏名>" --no-git      # 目标必须为空目录
+   npm install
+   ```
+
+   Template by `DIMENSION` / concept (ENGINE-CHANNEL §2). `new-game.mjs` writes
+   `AGENTS.md`, `hgf_lock.json`, `tsconfig.base.json`; it does **not** install
+   dependencies. Then run `/game-studios-init` (idempotent overlay — it does not
+   overwrite the generated `AGENTS.md`). `git init` is left to the user unless
+   the run journal records otherwise.
+   **Do not run `new-game` into a non-empty directory** — the generator refuses,
+   and deleting an existing workspace to satisfy it is never the answer.
+5. Continue into The Pipeline at the Concept phase.
 
 If the project already has artifacts, skip whatever is done (verified by the
 catalog's artifact checks) and enter the pipeline at the first incomplete step.
@@ -440,9 +503,11 @@ order and the repeat rules). Invoke each step's skill via the Skill tool and
 follow its process, with interactive pauses suspended per rule 1.
 
 **Concept**
-1. `/setup-engine [ENGINE]` → `.studio/technical-preferences.md` names a real engine. When none is configured, configure `ENGINE` (default Godot); if one is already set, respect it.
-   **Passing an engine argument skips `/setup-engine`'s guided questions, so this run must supply those answers explicitly** — `TARGET_PLATFORMS` (platform), `DIMENSION` (2D/3D/both), `DEV_LANGUAGE`, `PHYSICS_BACKEND`, `PRIMARY_INPUT`, `TOUCH_SUPPORT` and `PERF_BUDGET` — and let `/setup-engine` derive gamepad support from the platform with its own mapping table.
-   Acceptance: `technical-preferences.md` names a real engine, records **all** of the above plus a concrete `Rendering` and `Physics` entry, and the local build boots. **A `[TO BE CONFIGURED]` left in Engine & Language or Input & Platform is a failure of this step** — nothing later in the pipeline will fill it. Font packaging for a browser build is **not** verified here; that belongs to `/web-export`.
+1. `/setup-engine [ENGINE]` → `.studio/technical-preferences.md` names a real engine. When none is configured, configure `ENGINE` (default HGF-Web); if one is already set, respect it.
+   **Passing an engine argument skips `/setup-engine`'s guided questions, so this run must supply those answers explicitly** — `TARGET_PLATFORMS` (platform), `DIMENSION` (2D/3D/both), `DEV_LANGUAGE`, `PHYSICS_BACKEND`, `PRIMARY_INPUT`, `TOUCH_SUPPORT` and `PERF_BUDGET` — and let `/setup-engine` derive gamepad support from the platform with its own mapping table. For HGF-Web, `/setup-engine`'s own HGF branches fill `Rendering` / `Physics` / `Testing` / `Forbidden Patterns` / `Allowed Libraries` from the template — do not hand-write those fields.
+   Acceptance: `technical-preferences.md` names a real engine, records **all** of the above plus a concrete `Rendering` and `Physics` entry, and the local build boots. **A `[TO BE CONFIGURED]` left in Engine & Language or Input & Platform is a failure of this step** — nothing later in the pipeline will fill it.
+   - **HGF-Web**: "the local build boots" = `npx tsc --noEmit` is clean **and** `node scripts/verify.cjs` passes against a running dev server (`npx vite --port <模板端口> --strictPort &`). The template is the scaffold — if step 4 of Bootstrap generated it, this is a check, not a build. Font packaging is already done by the template (`public/fonts/`); `/web-export` is **not** a step for HGF-Web.
+   - **Godot / other native engines**: the local build boots as before, and font packaging for a browser build is **not** verified here — that belongs to `/web-export`.
 2. Concept document exists (done in bootstrap, or `/brainstorm` for an existing vague project) → `design/gdd/game-concept.md`
 2b. `/game-market-research` (Desk Research only — the unattended run never fabricates playtime data; journal the verdict) → `design/market-research/market-research-brief-*.md`. Skip only for text-only/trivial games — journal the skip. A No-go/Pivot verdict is a **design input for the next step**, not a pipeline stop: adjust the concept's positioning or pillars and record the adjustment.
 3. `/design-review design/gdd/game-concept.md` → fix issues it can fix itself; log anything arguable
@@ -548,6 +613,12 @@ follow its process, with interactive pauses suspended per rule 1.
     - `generate` — invoke `/art-generate` for the new asset (same bridge as the
       opening batch): prompt → generation route → `assets/art/**` + manifest
       update, then `/asset-audit` and advance the manifest to `Done`.
+    - **HGF-Web placement (both methods, every asset)**: after the raster exists
+      and passes its visual check, **copy it into the project's
+      `public/assets/`** (or the template's `public/`) and record that public
+      path in the manifest next to the source path. Vite serves only `public/`;
+      an asset that lives only under `assets/art/` is not in the game. Never
+      import an image from `src/game/domain/`.
 
 18. Prototype: only if the core mechanic is genuinely high-risk (journal the decision either way)
 19. `/create-epics layer: foundation`, then `layer: core` (+ feature layers) → `production/epics/*/EPIC.md`
@@ -578,10 +649,19 @@ follow its process, with interactive pauses suspended per rule 1.
     **non-compliance, not a warning** — it is the only record a human can use to
     regenerate the asset later, and the prerequisite handed to the asset
     producer. Report the count and list every offender.
-27. Playtest ×3 yourself as the main agent against the locally running build
-    (MUST be done by the main agent itself, driven with real input through the
+    **For HGF-Web, also verify placement**: every visual asset the game actually
+    shows must exist under the project's `public/assets/` (or the template's
+    `public/`) — a file that sits only in `assets/art/` is not in the build. List
+    any asset that is in the manifest but missing from `public/`.
+27. Playtest ×3 yourself as the main agent against the running build (MUST be
+    done by the main agent itself, driven with real input through the
     scripted input seam; follow a real-input black-box method — perform actual
     actions, capture a frame sequence per observation, evidence on file).
+    **HGF-Web**: the seam is Playwright against a dev server (probes /
+    `__HW_TEST__` / `data-testid`, time via `page.clock` or `runSteps`), frames
+    are `page.screenshot()` PNGs, and at least one session must run at a **phone
+    viewport with touch**. **Native engines**: the scripted input flag, frames
+    from the windowed capture.
     Each session MUST cover: every MVP system to a real outcome (entering a
     screen is NOT completion), every ending type at least once, and a written
     playtest report on file. A session without full-system coverage plus all
@@ -612,7 +692,8 @@ Run at these checkpoints:
 - **A — first playable**: after the vertical-slice moment / first playable build exists
 - **B — every sprint end**: together with `/smoke-check`
 - **C — polish phase**: the 3 playtest sessions, each played by the main agent
-  itself against the locally running build. A session PASSES only with full
+  itself against the running build (HGF-Web: in a browser via Playwright;
+  native: the built game). A session PASSES only with full
   MVP-system coverage, all endings triggered, and the report on file —
   entering the game is not passing.
   Sessions must reach late content by **natural progression**, never by
@@ -621,8 +702,84 @@ Run at these checkpoints:
   Checkpoint C is NOT complete until 3 PASS reports exist.
 - **D — before wrap-up**: final verification of the last build
 
-Procedure per checkpoint (the `ENGINE=Godot`, `TARGET_PLATFORMS[0]=Desktop` path;
-adapt the engine binary when it differs):
+Procedure per checkpoint. **Pick the procedure by `ENGINE`** — the Godot path
+uses an engine binary, the HGF-Web path uses the project's own Vite + Playwright
+tooling. Do not mix them.
+
+### Procedure — `ENGINE == HGF-Web` (browser path)
+
+Prerequisites per run: `npm install` done once; a dev server on the template's
+port (`npx vite --port <端口> --strictPort &`); `playwright` resolves from the
+project (it is a template devDependency; `verify.cjs` tries `channel: 'chrome'`
+then falls back to bundled chromium). Read
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7
+for ports, env vars, probes and seams.
+
+1. **Type + boot smoke** — `npx tsc --noEmit` (log to
+   `test-runs/<checkpoint>-<YYYYMMDD-HHMMSS>.tsc.log`). Any type error = bug;
+   fix before continuing. This is the cheapest "does it parse" gate and the HGF
+   analogue of a headless boot.
+2. **Assertion run** — two parts, both required:
+   - domain logic: `cd "${CLAUDE_PLUGIN_ROOT}/engines/hgf-web" && npx vitest run`
+     (vitest lives in the engine root, **not** in the project; it covers
+     `framework/**` and `templates/*/tests/unit/**` — so a game generated from a
+     template gets the template's domain tests). If the game added its own
+     `tests/unit/*.test.ts`, run them with the engine root's binary pointed at
+     the project: `cd <项目> && "<引擎根>/node_modules/.bin/vitest" run` (or
+     `--root <项目>` from the engine root). Never run `npx vitest` inside the
+     project — it cannot resolve vitest and would download a different version.
+     Never report "no tests" as a pass.
+   - scene/page load: `node scripts/verify.cjs` (plus `verify-save.cjs` for
+     `ui_flat`). It boots the real page in a browser, so a rendering script that
+     fails to compile or instantiate shows up here — that is the HGF scene-load
+     smoke. It must exit 0 **and** its output must contain no ⚠️ error lines:
+     only `three_ui` / `three_wave` count `pageerror` in the exit code, while
+     `ui_flat` / `text_idle` print page errors as warnings and still exit 0
+     (ENGINE-CHANNEL §6). Read the output, do not trust the exit code alone.
+3. **Build** — `npx vite build`, output redirected to
+   `test-runs/<checkpoint>-<YYYYMMDD-HHMMSS>.build.log`. Record the bundle size:
+   the weakest target is a phone, so a size jump is a finding even under
+   `PERF_BUDGET = none`.
+4. **Play it — in a real browser, with real input.** Unattended play must be
+   reproducible, so drive the game through Playwright with a **scripted input
+   seam** — not synthesized OS input. Extend `scripts/verify.cjs` or write a
+   sibling capture script; use what the templates already provide:
+   - `window.__<GAME>__` read-only probes (`__SPIKE_UI_FLAT__`, `__THREE_UI__`,
+     `__GAME__`, `__FONTS_OK__`) to assert outcomes;
+   - `window.__HW_TEST__` hooks in `three_wave` (`grantExp`, `spawnAllTypes`,
+     `realtimeStats`) for setup that has no UI;
+   - `data-testid` selectors for React panels; design-coordinate → screen
+     conversion for Phaser canvas buttons.
+   - **decouple time from the wall clock**: use Playwright's `page.clock`
+     (`install` / `pauseAt` / `runFor` / `fastForward`) or call
+     `runtime.runSteps(n)` via `page.evaluate`. With real-time pacing the game
+     keeps running while you think between tool calls, which silently
+     invalidates observations — "the player died in 12 seconds" may only mean
+     nobody was playing. **Never use `waitForTimeout` as the reason a result is
+     expected**; if you must wait for an animation, wait on a probe value.
+   - drive the core loop: enter the game, exercise every MVP system to a real
+     outcome, pause/resume, reach every ending, restart
+   - capture a **frame sequence** per item with `page.screenshot()`
+     (before / action / after — one frame proves presence, never transition),
+     plus the run log. A headless **engine** cannot produce frames; a headless
+     **browser** can (Playwright renders WebGL through SwiftShader), so always
+     capture.
+   - viewport: the template's own design size for the main pass, plus one
+     **phone viewport with touch** (`hasTouch: true`, `deviceScaleFactor: 2`)
+     for anything input-related.
+5. **Record** — write `production/auto-game-in-sleep/test-runs/<checkpoint>-<date>.md`
+   with frame paths, logs, what worked, bug list. File bugs via `/bug-report`
+   (they feed the Production loop) or fix trivial ones immediately.
+6. **Re-test after fixes** — a checkpoint only passes when a clean run has
+   zero errors in the logs and the core loop completes.
+7. **Stop the dev server** you started (`kill %1` / by port) before wrap-up.
+
+Fallback ladder when Playwright cannot launch a browser or the dev server cannot
+start: `npx tsc --noEmit` + `npx vite build` + domain vitest are the only level
+available — state plainly in the test record that no browser evidence exists,
+and **do not** score 真实可玩性 / 界面美观性 / 动态体验 from it.
+
+### Procedure — Godot / other native engines (unchanged)
 
 1. **Headless boot smoke** — catches script/runtime errors cheaply:
    `godot --headless --path . --quit-after 300` (300 frames). Any error or
@@ -693,7 +850,8 @@ After the full-tier game is playable and Production is complete, iterate:
 4. **Exit when all true**: all GDD acceptance criteria verified in the running
    game · latest smoke-check PASS · 3 PASS playtest reports on file (full-system
    coverage + all endings each) · zero open
-   critical/major bugs · 60s continuous native play with no errors.
+   critical/major bugs · 60s continuous play with no errors (HGF-Web: 60s of
+   scripted Playwright play at a phone viewport; native engines: 60s native).
 
 **Reviewer independence** — the agent that wrote the code does not accept
 its own quality. Machine-checkable completion (build exits 0, zero console
@@ -702,12 +860,13 @@ assessments, polish adequacy, the final COMPLETE — must come from a reviewer
 who didn't produce the work: spawn the **`playtest-reviewer`** subagent.
 
 **The reviewer produces its own evidence.** Invoke it with a small handoff —
-project root · engine and binary · build entry · the scripted-input seam's name
-and how to enable it · acceptance-criteria paths · round number and output path
-— and nothing else. The method, evidence bar, rubric and report format live in
+project root · engine and how to run it · build entry · the scripted-input seam's
+name and how to enable it · acceptance-criteria paths · round number and output
+path — and nothing else. The method, evidence bar, rubric and report format live in
 `${CLAUDE_PLUGIN_ROOT}/agents/playtest-reviewer.md`, which you pass **by reference, never
-restated**. Because the build runs **natively**, the reviewer needs only shell
-access to build, run and capture the game itself, so it must do exactly that and
+restated**. In both modes the reviewer needs only shell access to build, run and
+capture the game itself — HGF-Web: `npm run build` + a dev server + its own
+Playwright script; native: the engine binary — so it must do exactly that and
 base its verdict on what it observed. Your own captures may be passed as context
 but are never sufficient on their own. The reviewer is **read-only on source** —
 it has no Edit tool and writes only its own report.
@@ -763,9 +922,13 @@ never restates them.
 **Mechanism per round**
 
 1. **Hand over a runnable build — not evidence.** Spawn `playtest-reviewer`
-   with the six-field handoff: project root · engine and binary · build entry ·
-   the scripted-input seam's name and how to enable it · acceptance-criteria
-   paths · round number and output path. Your own captures may be passed as
+   with the six-field handoff: project root · engine and how to run it (HGF-Web:
+   `HGF-Web <version>` + `npm install` / `npx vite --port <端口>` / `node
+   scripts/verify.cjs`; native: engine binary path) · build entry · the
+   scripted-input seam's name and how to enable it (HGF-Web: the `window.__*__`
+   probes / `__HW_TEST__` hooks / `data-testid` selectors, plus `page.clock` or
+   `runSteps` for time) · acceptance-criteria paths · round number and output
+   path. Your own captures may be passed as
    optional context, never as the basis of the score. A round whose reviewer
    never ran the build is recorded as FAIL (evidence not independently
    produced).
@@ -845,8 +1008,12 @@ blocked list / morning report for the human.
 When the pipeline finishes, `stale_count` hits the ladder top, or progress
 becomes impossible:
 
-1. Ensure the last build in `build/` (or equivalent) is the best one; rebuild
-   web if the fix loop changed anything. Kill background servers.
+1. Ensure the last build is the best one: native engines — `build/` (or
+   equivalent), rebuild web if the fix loop changed anything; **HGF-Web — run
+   `npx vite build` one last time so `dist/` matches the final source** (the
+   report's "how to run it" is `npm install && npx vite --port <端口>` for
+   development, `dist/` for the static build). Kill background servers (the dev
+   server you started).
 2. Update `state.json`: `status: "done"` (or `"blocked-early"`), steps with
    their done/accepted status and evidence, blocked list, iterations,
    `last_seen`.
@@ -896,12 +1063,26 @@ becomes impossible:
 
 ## Edge Cases
 
-- **Engine binary not found** (e.g. `godot` not on PATH): search common
-  install locations; if truly absent, do the entire pipeline except build/test
-  checkpoints, marking every Test Loop checkpoint as blocked with reason —
-  design, code, and reviews still proceed.
+- **Engine binary not found** (e.g. `godot` not on PATH, when `ENGINE` is a
+  native engine): search common install locations; if truly absent, do the
+  entire pipeline except build/test checkpoints, marking every Test Loop
+  checkpoint as blocked with reason — design, code, and reviews still proceed.
+  Not applicable to HGF-Web, which has no engine binary — its equivalent failure
+  is "Playwright cannot launch a browser" (see the Test Loop fallback ladder).
+- **HGF-Web prerequisites missing**: `npm install` failed, or `node_modules`
+  absent → the whole Test Loop is blocked; do not fake evidence. A dev server
+  that will not bind its port → another process owns it: kill that process or
+  use the template's URL env var (`UI_FLAT_URL` / `THREE_UI_URL` /
+  `THREE_WAVE_URL` / `MAYOR_URL`) with a free port; never change the template's
+  default port in `package.json` to work around it.
+- **HGF-Web and the workspace is not empty**: `new-game.mjs` refuses a non-empty
+  target. If the directory already holds unrelated files, generate into a
+  sibling directory and journal the path — never delete the user's files.
 - **Existing project mid-pipeline**: enter at the first step whose acceptance
   evidence is missing. Trust checks, not memory — verify each prior artifact.
+  **HGF-Web project already exists** (`hgf_lock.json` + `src/framework/hgf/`):
+  do **not** re-run `new-game`; enter the pipeline at the first incomplete step
+  and treat the template's own files as pre-existing code.
 - **Project has a concept but zero code and you must deliver a minimal-but-complete game**: skip to a
   compressed but complete pass: concept polish → map/design systems →
   architecture-lite → single epic → implement → test loop → report.
@@ -912,13 +1093,16 @@ becomes impossible:
   unbootable.
 - **User provided an idea as argument** (`/auto-game-in-sleep make a roguelike
   about gardening`): treat it as the brainstorm hint — build the concept
-  around it.
+  around it. For HGF-Web, if the idea cannot be carried by any of the four
+  templates at H5 scope, journal the mismatch and adapt the idea — do not
+  silently switch engines.
 - **Resume after crash/context loss**: state.json (`last_seen`, per-step
   done/accepted) + journal.md + the catalog artifact checks are the truth;
   redo only the current step.
-- **A target is a phone browser**: the Web export must be touch-playable and
+- **A target is a phone browser**: the build must be touch-playable and
   phone-sized, not merely clean in a desktop browser window. Do not hand-roll
   touch controls — check the engine reference docs first (Godot 4.7 ships a
-  built-in `VirtualJoystick` node, which is the cheap path). Treat payload size
+  built-in `VirtualJoystick` node, which is the cheap path; HGF-Web templates
+  are already touch-first — see ENGINE-CHANNEL §10). Treat payload size
   as a real constraint, because a phone downloads it, and verify at a phone
   viewport with touch: a passing desktop-browser check proves nothing here.

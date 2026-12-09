@@ -68,6 +68,14 @@ tests/regression/**/*
 For each file, note the system (from directory path) and file name.
 Do not read test file contents unless needed for name-to-test mapping.
 
+**HGF-Web**: the inventory has two more sources and one fewer directory. Add
+`tests/unit/*.test.ts` (flat — one domain file per template, plus whatever the
+game adds; `three_wave` ships none) and `scripts/verify*.cjs` (each `check(name, …)`
+call is a named regression check, and the browser acceptance script is where
+integration-level paths are proven). There is no `tests/integration/`, so treat
+a `verify.cjs` assertion as the integration coverage for the path it exercises.
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7.
+
 ### Step 2c — Load GDD critical paths
 
 For `audit` mode: read `design/gdd/systems-index.md` to get all systems.
@@ -108,6 +116,12 @@ For each GDD acceptance criterion, determine whether a test exists:
 3. Elevate MISSING items that correspond to formulas or state machines to
    **HIGH PRIORITY** gap — these are the most likely regression sources.
 
+**HGF-Web**: steps 1–2 grep per-system directories that do not exist here. Match
+`tests/unit/*.test.ts` by file name and test title instead, and match
+`scripts/verify*.cjs` by its `check('<name>', …)` strings. A criterion that is
+about what the player sees or taps is usually EXEMPT as a unit test but COVERED
+by a `verify.cjs` check — record which, rather than marking it MISSING.
+
 ---
 
 ## 4. Map Coverage — Fixed Bugs
@@ -125,6 +139,13 @@ For MISSING REGRESSION TEST items:
 - Flag them as regression gaps
 - Suggest the test file path: `tests/unit/[system]/[bug-slug]_regression_test.[ext]`
 - Note: "Without this test, this bug can silently return in a future sprint."
+
+**HGF-Web**: the suggested path for a domain bug is `tests/unit/[bug-slug].regression.test.ts`
+(flat, next to the template's domain test — no per-system directory). For a bug
+that only shows in the browser, the regression test is a new `check(...)` in
+`scripts/verify.cjs` (and a screenshot under `shots/` if the fix is visual), not
+a new test file — `rules/hgf-web/hgf-qa.md` requires every new page to be
+asserted there.
 
 ---
 
@@ -193,6 +214,18 @@ of which tests should always pass before a release:
 
 [Engine-specific command to run all regression tests]
 
+<!-- HGF-Web: replace the line above with the block below. -->
+<!--
+## How to run
+
+- Unit tests: vitest is not a project dependency; it lives in the engine root
+  (`cd engines/hgf-web && npx vitest run`), or run it in the project if vitest
+  was added there. `three_wave` has no unit tests.
+- Browser checks: start `npx vite --port <模板端口> --strictPort &`, then
+  `node scripts/verify.cjs` (`ui_flat` also `node scripts/verify-save.cjs`).
+- Type + build gate: `npx tsc --noEmit`, `npx vite build`.
+-->
+
 ## Registered Regression Tests
 
 ### [System Name]
@@ -200,6 +233,10 @@ of which tests should always pass before a release:
 | Test File | Test Function (if known) | Covers | Added |
 |-----------|--------------------------|--------|-------|
 | `tests/unit/[system]/[file]_test.[ext]` | `test_[scenario]` | AC-N / BUG-NNN | [date] |
+
+<!-- HGF-Web: register both kinds, e.g. -->
+<!-- | `tests/unit/tycoon-state.test.ts` | `it('够钱就买，扣金币、加库存')` | AC-3 | [date] | -->
+<!-- | `scripts/verify.cjs` | `check('业务动作：进货后金币减少', …)` | BUG-012 | [date] | -->
 
 ## Known Gaps
 

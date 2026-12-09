@@ -99,6 +99,8 @@ For `new`:
 - [ ] Code reviewed and merged
 ```
 
+**HGF-Web**: the two test rows mean the HGF toolchain — `npx tsc --noEmit`, `node scripts/verify.cjs` (plus `verify-save.cjs` for `ui_flat`) against a dev server on the template's port, `npx vite build`, and domain unit tests run with vitest from the engine root (vitest is not installed in the project, and `three_wave` has none — its regression evidence is `verify.cjs`); a new page or panel is not done until its smoke assertion and screenshot exist (`rules/hgf-web/hgf-qa.md`). Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6.
+
 For `update`:
 
 **Update an existing sprint plan**:

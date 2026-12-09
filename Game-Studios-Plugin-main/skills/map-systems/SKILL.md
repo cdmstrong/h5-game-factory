@@ -89,6 +89,18 @@ need more systems than the concept doc mentions. Use this inference pattern:
 
 Explain in conversation text why each implicit system is needed (with examples).
 
+**HGF-Web**: the inference list above assumes an engine project, so two of its
+inferences usually do not apply — "open world" implies streaming/LOD (no HGF
+template supports it) and "multiplayer" implies a networking layer (none ships).
+Do not enumerate systems the chosen template cannot carry. The systems an HGF
+project still needs are the ones the template does **not** provide: the game's
+own `domain` rules, its `data` tables, and its pages/panels. What the template
+already ships — game loop, save/migration, i18n, number formatting, ads/IAP
+seams, and a ready-made shell (`ui_flat`: `game-shell.ts` + `BasePage`; the React
+templates: their own view component) — is pre-existing scope; list it as
+"provided by template", not as a system to design. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §2, §4, §11.
+
 ### Step 2c: User Review
 
 Present the enumeration organized by category. For each system, show:
@@ -127,6 +139,15 @@ Arrange systems into layers:
 3. **Feature**: Systems depending on Core systems
 4. **Presentation**: UI and feedback systems that wrap gameplay systems
 5. **Polish**: Meta-systems, tutorials, analytics, accessibility
+
+**HGF-Web**: the layers map onto fixed directories rather than free-floating
+modules — Foundation = framework `core` / `app` / `platform` (read-only, already
+built) plus the project's `domain` state shape; Core = `src/game/domain/`
+rules and `src/game/data/` tables; Feature = additional domain commands and
+data; Presentation = `src/ui/` panels, `src/game/pages/` pages,
+`src/game/scene/` scene. A system that would need a directory outside these is a
+sign the concept exceeds the template. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4.
 
 ### Step 3c: Detect Circular Dependencies
 

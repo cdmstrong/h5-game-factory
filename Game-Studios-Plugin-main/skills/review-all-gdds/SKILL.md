@@ -111,6 +111,14 @@ starting Phase 3. Collect both results before writing the combined report.
 - The specific checklist items assigned to that agent's phase (Phase 2 gets 2a–2f; Phase 3 gets 3a–3g)
 - The engine name and version from `.studio/technical-preferences.md` and `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/[engine]/VERSION.md`
 
+**HGF-Web**: also pass the shared engine channel
+(`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md`) and
+the paths of `rules/hgf-web/*.md`, and tell the Phase 2 agent to flag any GDD
+pair whose combined design needs a second state source, state mutated outside
+`src/game/domain/`, a second `requestAnimationFrame`, or a desktop-only input
+verb — none of these are implementable on this stack. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5, §10.
+
 Do not rely on the subagent to re-read these files — it has its own context window and cannot access Phase 1 results unless they are explicitly passed in the Task prompt.
 
 ---
@@ -275,6 +283,12 @@ Simultaneously active systems during [core loop moment]:
   Research suggests 3-4 is the comfortable limit for most players.
   Consider: which of these can be made passive or simplified?
 ```
+
+**HGF-Web**: on a phone the budget is lower still — small screen, touch targets,
+one thumb, sessions of a few minutes. Count any system whose management needs
+precise pointer control or a hover state as doubly costly, and flag when active
+systems exceed 3. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §10.
 
 ### 3c: Dominant Strategy Detection
 

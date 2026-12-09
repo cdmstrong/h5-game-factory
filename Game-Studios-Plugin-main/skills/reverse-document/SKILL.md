@@ -90,6 +90,16 @@ appropriate design or architecture documentation. Use this when:
 - "The prototype emphasizes stealth over combat. Is that the intended pillar?"
 - "Players seem to exploit the grappling hook for speed. Feature or bug?"
 
+**HGF-Web**: the architecture questions above assume a native codebase; in an
+HGF project ask about the layer instead — "this state is written in
+`src/ui/`/`src/game/pages/`, not `domain/`; was that a shortcut or is the rule
+really presentation-side?", "this value is hardcoded in the component; which
+`src/game/data/` table should own it?", "this needs a second
+`requestAnimationFrame`; is the single-loop constraint being broken here on
+purpose?". Values come from `src/game/data/**`, commands are `do_*` in
+`src/game/domain/`. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5.
+
 ## Phase 4: Present Findings
 
 Before drafting, show what you discovered:
@@ -205,6 +215,13 @@ Would you like me to tackle any of these now?
 | `prototypes/*` | concept-doc-from-prototype.md | Experiments → concept doc |
 | `src/networking/*` | architecture-doc-from-code.md | Technical systems → ADR |
 | `src/ui/*` | design-doc-from-implementation.md | UI/UX → design spec |
+
+**HGF-Web**: the paths in this table are the native layout; in an HGF project
+use `src/game/domain/*` → design doc (the rules are the design),
+`src/game/data/*` → design doc's Tuning Knobs section, `src/ui/*` /
+`src/game/pages/*` / `src/game/scene/*` → design doc, and `src/framework/hgf/*`
+→ **nothing** (read-only framework copy; its docs live in the engine root).
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §8.
 
 ---
 

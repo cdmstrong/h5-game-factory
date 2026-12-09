@@ -58,6 +58,14 @@ Evaluate against the Design Document Standard checklist:
 - Are there any "hand-wave" sections where details are missing?
 - Are performance implications considered?
 
+**HGF-Web**: implementability has a fixed shape — a rule that implies mutating
+state outside `src/game/domain/`, a second state source, a per-entity engine
+object, an engine physics backend, or a second `requestAnimationFrame` is not
+implementable within the template's layering, and that is a finding. Numbers
+belong in `src/game/data/`, and a rule phrased as an engine node or scene object
+should be re-stated as a domain command / state transition. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5, §11.
+
 **Cross-system consistency:**
 - Does this conflict with any existing mechanic?
 - Does this create unintended interactions with other systems?
@@ -95,6 +103,16 @@ Read the GDD and identify every domain present. A GDD can touch multiple domains
 | Acceptance criteria, test coverage | `qa-lead` |
 | Data schema, resource structure | `systems-designer` |
 | Any gameplay system | `game-designer` (always) |
+
+**HGF-Web**: the "Primary engine specialist" row has no agent to spawn — HGF-Web
+has none. If the GDD contains engine-specific patterns, instead check them
+directly against `rules/hgf-web/*.md` and
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4–§5 (rules only in
+`domain/`, UI only dispatches, numbers via `formatNumber()`, theme tokens, no
+new global singleton, no second `requestAnimationFrame`), and record the finding
+as a main-review item rather than a specialist verdict. Also flag any rule that
+can only be implemented with a cursor verb or a desktop-only control. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5, §10, §11.
 
 Spawn `game-designer` for all GDDs that describe gameplay mechanics or player-facing rules.
 Spawn `systems-designer` for all GDDs that contain formulas or system interaction rules.

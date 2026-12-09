@@ -195,6 +195,8 @@ After user approval of phases 2–5 (present each phase, capture decisions with
 - Silhouette-first review gate for all generated art
 ```
 
+**HGF-Web**: anything listed under "Becomes assets" only reaches the game once it is copied into the project's `public/assets/` (from `assets/art/`), any font must be bundled because a browser has no system-font fallback, and audio stays a description — the framework has no audio service, only the rule that one player runs at a time. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §9, §10.
+
 Then update `production/session-state/active.md`.
 
 ---

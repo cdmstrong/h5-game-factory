@@ -61,6 +61,20 @@ domain lead) should delegate to specialists.
 | `unity-specialist` | Unity | Sonnet | MonoBehaviour vs DOTS, Addressables, URP/HDRP, Unity optimization |
 | `godot-specialist` | Godot 4 | Sonnet | GDScript patterns, node/scene architecture, signals, Godot optimization |
 
+### HGF-Web (H5 小游戏) — no engine-specialist agent
+
+HGF-Web is the plugin's bundled H5 channel (Vite + TypeScript + Phaser 4 / Three.js / React 19). There is no `hgf-*-specialist`: the `h5-game-factory` skill and `rules/hgf-web/*` are the single source of truth, and work is routed by directory ownership instead of by engine.
+
+| Directory | Agent | When to Use |
+| ---- | ---- | ---- |
+| `src/game/domain/**` | `gameplay-programmer` | Gameplay rules, `do_*` commands, save fields — the only place rules may live |
+| `src/game/data/**` | `systems-designer` | Balance and configuration tables (read-only at runtime) |
+| `src/ui/**`, `src/game/pages/**` | `ui-programmer` | React panels and Phaser pages — they dispatch commands and never mutate state |
+| `src/game/scene/**` | `technical-artist` | Three.js scene: lighting, models, per-frame update, collision |
+| `src/framework/hgf/**` | — (do not edit) | Runtime copy; change `engines/hgf-web/framework/hgf/` and run `hgf-sync.mjs` |
+
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5, §11.
+
 ### Unreal Engine Sub-Specialists
 
 | Agent | Subsystem | Model | When to Use |

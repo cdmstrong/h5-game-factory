@@ -42,6 +42,14 @@ When this skill is invoked:
    - Use constraints as creative fuel — limitations often produce the best ideas
    - Time-box each phase — keep momentum, don't over-deliberate early
 
+   **HGF-Web scope envelope**: when the project is (or will be) HGF-Web, every
+   concept you generate must be carryable by one of the four templates at H5
+   scale — a phone-browser game, touch-first, portrait play, a core verb that
+   needs no cursor (no hover, drag-to-aim, right-click). Ideas whose fun depends
+   on a desktop control scheme or an open world are out of envelope; reshape
+   them here rather than leaving a mismatch for `/setup-engine` to discover.
+   Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §2, §10.
+
 ---
 
 ### Phase 1: Creative Discovery
@@ -248,6 +256,13 @@ Ground the concept in reality:
   Options: `Godot` / `Unity` / `Unreal Engine 5` / `No preference — help me decide`
   - If they pick an engine → record it as their preference and move on. Do NOT second-guess it.
   - If "No preference" → tell them: "Run `/setup-engine` after this session — it will walk you through the full decision based on your concept and platform target." Do not make a recommendation here.
+
+**HGF-Web**: for an H5 game the platform answer is `Web / Browser` read as
+**phone browser first, desktop second** — record that in the concept, not a bare
+"Web". If the user's engine is HGF-Web (or undecided and the concept fits the
+envelope above), note the template the concept maps to and the touch constraint
+so `/setup-engine` and `/map-systems` inherit them. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §2, §10.
 - **Art pipeline**: What's the art style and how labor-intensive is it?
 - **Content scope**: Estimate level/area count, item count, gameplay hours
 - **MVP definition**: What's the absolute minimum build that tests "is the
@@ -328,6 +343,12 @@ If yes, generate the document using the template at `${CLAUDE_PLUGIN_ROOT}/docs/
    3. "If prototype PROCEEDS: run `/art-bible`, then continue with Path A steps 5–10 above, using prototype learnings to inform your GDDs"
    4. "If prototype PIVOTS: return to `/brainstorm` with the learnings and reshape the concept"
    5. "After full design and architecture, build the `/vertical-slice` to validate production readiness before committing to sprints"
+
+**HGF-Web**: the project itself is generated from a template (do not scaffold
+from an empty `src/` — see ENGINE-CHANNEL §3 for when that happens relative to
+`/setup-engine`), and the scope tiers should count the template's existing game
+loop, save, i18n and ads/IAP seams as already built. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §3.
 
 7. **Output a summary** with the chosen concept's elevator pitch, pillars,
    primary player type, engine recommendation, biggest risk, and file path.

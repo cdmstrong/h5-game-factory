@@ -25,6 +25,8 @@ Read `.studio/technical-preferences.md`, section `## Engine Specialists`. Note:
 
 If the section reads `[TO BE CONFIGURED]`, no engine is pinned — skip engine specialist steps.
 
+**HGF-Web**: there are no engine specialists to identify — skip the specialist spawns in Phase 7. In their place run the layer validator and review against the HGF hard rules: `node "${CLAUDE_PLUGIN_ROOT}/engines/hgf-web/tools/validate-architecture.mjs" <项目目录>` (exit 1 = a layer imported something it may not), and read `rules/hgf-web/*.md` for the rules that apply to the files under review. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5, §6.
+
 ---
 
 ## Phase 3: ADR Compliance Check

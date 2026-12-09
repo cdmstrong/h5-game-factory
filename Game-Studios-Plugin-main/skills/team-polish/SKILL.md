@@ -51,6 +51,24 @@ Use the Task tool to spawn each team member as a subagent:
 
 Always provide full context in each agent's prompt (target feature/area, performance budgets, known issues). Launch independent agents in parallel where the pipeline allows it (e.g., Phases 3 and 4 can run simultaneously).
 
+**HGF-Web**: two members of this team have no counterpart in an HGF project, and
+the prompts must say so rather than let the agents invent engine work.
+- **`engine-programmer`** — there is no engine layer to optimize. HGF's runtime
+  (`src/framework/hgf/**`) is a read-only copy that must not be edited; a fix
+  belongs in `engines/hgf-web/framework/` and is synced with `hgf-sync.mjs`.
+  Re-route the finding to the owning layer instead: `gameplay-programmer` for
+  `src/game/domain/**`, `ui-programmer` for `src/ui/**` / `src/game/pages/**`,
+  `technical-artist` for `src/game/scene/**` — or skip the role.
+- **`tools-programmer`** — there is no editor; skip unless the task is about
+  `scripts/verify*.cjs` or the engine's own `tools/`.
+- **`sound-designer`** — the framework ships no audio service and the templates
+  contain no audio files; if the project has not added audio, this phase is N/A.
+  If it has, the constraint is **one** player only (Phaser Audio for the Phaser
+  form, a WebAudio wrapper for the React forms — never both).
+- Context to pass for HGF: template name, the dev-server command and port, the
+  `window.__*__` probes / `data-testid` seams, and the phone-browser target.
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§8, §10–§11.
+
 ## Pipeline
 
 ### Phase 1: Assessment
@@ -73,6 +91,12 @@ If Phase 1 identified engine-level root causes (rendering pipeline, resource loa
 - Optimize hot paths in engine systems
 - Fix allocation pressure in core loops
 - Output: engine-level fixes with profiler validation
+
+**HGF-Web**: "engine-level root causes" cannot be delegated to `engine-programmer`
+(see the team note above) — route by directory ownership, and treat "there is no
+draw-call budget / profiler / LOD system" as a finding about the toolchain, not a
+bug to fix. `InstancedMesh` batching in `src/game/scene/**` and the
+`npx vite build` size are the levers that do exist.
 
 ### Phase 3: Visual Polish (parallel with Phase 2)
 Delegate to **technical-artist**:
@@ -98,6 +122,15 @@ Delegate to **qa-tester**:
 - Regression test: verify polish changes haven't broken existing functionality
 - Test on minimum spec hardware (if available)
 - Output: test results with any remaining issues
+
+**HGF-Web**: "minimum spec hardware" is a phone-class browser viewport with
+touch — run the checks in Playwright against the dev server
+(`node scripts/verify.cjs`, plus the run's own capture script), not on a device
+farm. A soak or stress run drives the game through its probes with time
+decoupled (`page.clock` / `runtime.runSteps`) and records heap plus
+`pageerror` / `console.error` counts per checkpoint. Before sign-off, the gate is
+`npx tsc --noEmit` + unit tests + `node scripts/verify.cjs` + `npx vite build`
+(`rules/hgf-web/hgf-qa.md`).
 
 ### Phase 6: Sign-off
 - Collect results from all team members

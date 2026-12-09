@@ -78,12 +78,40 @@ Delegate in parallel:
 - **security-engineer** *(if game has online features, multiplayer, or player data)*: Conduct pre-release security audit. Review authentication, anti-cheat, data privacy compliance. Sign off on security posture.
 - **network-programmer** *(if game has multiplayer)*: Sign off on netcode stability. Verify lag compensation, reconnect handling, and bandwidth usage under load.
 
+**HGF-Web**: "all target platforms" is one — Web — and the release artifact is the
+static output of `npx vite build` (`dist/`), which is also what gets deployed.
+The gate is `npx tsc --noEmit` + unit tests + `node scripts/verify.cjs` against a
+dev server + `npx vite build`, with zero `pageerror` / `console.error` entries;
+record the bundle size, because the phone is the downloader. `/web-export` has
+nothing to add for HGF (the browser build is the game), so do not run it as a
+release step. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7, §10.
+
 ### Phase 4: Localization, Performance, and Analytics
 Delegate (can run in parallel with Phase 3 if resources available):
 - Verify all strings are translated (delegate to **localization-lead** if available)
 - Run performance benchmarks against targets (delegate to **performance-analyst** if available)
 - **analytics-engineer**: Verify all telemetry events fire correctly on release build. Confirm dashboards are receiving data. Check that critical funnels (onboarding, progression, monetization if applicable) are instrumented.
 - Output: localization, performance, and analytics sign-off
+
+**HGF-Web**:
+- **Localization**: strings go through the framework's `t()` with the Chinese
+  source text as the key, and new copy goes in the project's
+  `src/game/i18n-dict.ts` (every template has one, next to its `i18n.ts`
+  wrapper). The mechanical checks are
+  `node engines/hgf-web/tools/i18n-lint.mjs <项目目录>` (rejects non-literal
+  arguments to `t()`) and
+  `node engines/hgf-web/tools/i18n-check.mjs <项目目录> [--strict]` (untranslated
+  strings). The framework's locale type is `'zh' | 'en'` and the dictionary is
+  extended through `extendDict(locale, extra)` — a language outside that set is a
+  framework change (in `engines/hgf-web/framework/`, then synced), not a project
+  edit.
+- **Performance**: the benchmark target is a phone browser viewport; there is no
+  engine profiler and no draw-call budget — report frame timing at that viewport
+  and the `npx vite build` size.
+- **Fonts**: any glyph the shipped languages need must be packaged under
+  `public/fonts/`; a missing font shows as tofu boxes in the browser, not as a
+  layout bug.
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §9–§11.
 
 ### Phase 5: Go/No-Go
 Delegate to **producer**:

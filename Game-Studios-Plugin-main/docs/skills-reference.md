@@ -1,6 +1,6 @@
 # Available Skills (Slash Commands)
 
-83 slash commands organized by phase (81 before this research upgrade; game-market-research + game-teardown added). Type `/` in Claude Code to access any of them.
+83 slash commands organized by phase (81 before this research upgrade; game-market-research + game-teardown added). Type `/` in Claude Code to access any of them. All 83 are tabulated below; the four marked *(not in the workflow catalog)* — `h5-game-factory`, `game-studios-init`, `auto-game-in-sleep`, `web-export` — are installed skills that sit outside the seven-phase catalog, so `/help` lists them under "Also installed (not in workflow)".
 
 ## Onboarding & Navigation
 
@@ -9,8 +9,12 @@
 | `/start` | First-time onboarding — asks where you are, then guides you to the right workflow |
 | `/help` | Context-aware "what do I do next?" — reads current stage and surfaces the required next step |
 | `/project-stage-detect` | Full project audit — detect phase, identify existence gaps, recommend next steps |
-| `/setup-engine` | Configure engine + version, detect knowledge gaps, populate version-aware reference docs |
+| `/setup-engine` | Configure engine + version, detect knowledge gaps, populate version-aware reference docs. HGF-Web (H5): no WebSearch and no binary — reads the bundled reference and the local runtime |
 | `/adopt` | Brownfield format audit — checks internal structure of existing GDDs/ADRs/stories, produces migration plan |
+| `/h5-game-factory` | *(not in the workflow catalog)* HGF-Web (H5) project factory — generate a project from one of four templates, add pages/panels, run verify, sync the framework |
+| `/game-studios-init` | *(not in the workflow catalog)* Scaffold the workspace (`.studio/`, rules, agents, `AGENTS.md` anchor) — run after `hgf.sh new` for an HGF-Web project |
+| `/auto-game-in-sleep` | *(not in the workflow catalog)* Unattended full-pipeline run from concept to polished game; defaults to `ENGINE = HGF-Web` |
+| `/web-export` | *(not in the workflow catalog)* Web build + font packaging for a native-engine game — stops immediately for HGF-Web, which is already a Web build |
 
 ## Game Design
 
@@ -84,17 +88,17 @@
 | `/tech-debt` | Scan, track, prioritize, and report on technical debt |
 | `/gate-check` | Validate readiness to advance between development phases (PASS/CONCERNS/FAIL) |
 | `/consistency-check` | Scan all GDDs against the entity registry to detect cross-document inconsistencies (stats, names, rules that contradict each other) |
-| `/security-audit` | Audit the game for security vulnerabilities: save tampering, cheat vectors, network exploits, data exposure, and input validation gaps |
+| `/security-audit` | Audit the game for security vulnerabilities: save tampering, cheat vectors, network exploits, data exposure, and input validation gaps. HGF-Web (H5): no server — focus on the `localStorage` save, `RewardGate.claim()` / `deliverOnce()` idempotency, and provider callbacks |
 
 ## QA & Testing
 
 | Command | Purpose |
 |---------|---------|
 | `/qa-plan` | Generate a QA test plan for a sprint or feature |
-| `/smoke-check` | Run critical path smoke test gate before QA hand-off |
+| `/smoke-check` | Run critical path smoke test gate before QA hand-off. HGF-Web (H5): `npx vitest run` + `node scripts/verify.cjs` + `npx vite build` |
 | `/soak-test` | Generate a soak test protocol for extended play sessions |
 | `/regression-suite` | Map test coverage to GDD critical paths, identify fixed bugs without regression tests |
-| `/test-setup` | Scaffold the test framework and CI/CD pipeline for the project's engine |
+| `/test-setup` | Scaffold the test framework and CI/CD pipeline for the project's engine. HGF-Web (H5): extend the template's `scripts/verify.cjs` and `tests/unit/`, never a second runner |
 | `/test-helpers` | Generate engine-specific test helper libraries for the test suite |
 | `/test-evidence-review` | Quality review of test files and manual evidence documents |
 | `/test-flakiness` | Detect non-deterministic (flaky) tests from CI run logs |
@@ -130,7 +134,7 @@
 | `/prototype` | Concept prototype — throwaway build right after brainstorm to validate core idea (Phase 1) |
 | `/vertical-slice` | Pre-Production validation — production-quality end-to-end build before committing to Production (Phase 4) |
 | `/onboard` | Generate contextual onboarding document for a new contributor or agent |
-| `/localize` | Localization workflow: string extraction, validation, translation readiness |
+| `/localize` | Localization workflow: string extraction, validation, translation readiness. HGF-Web (H5): Chinese source text is the key (`t()` / `tFormat()`), dictionary in `src/game/i18n-dict.ts`, checked by `i18n-lint.mjs` / `i18n-check.mjs` |
 
 ## Team Orchestration
 

@@ -56,6 +56,14 @@ If no engine is configured, stop and prompt:
 > "No engine is configured. Run `/setup-engine` first. Architecture cannot be
 > written without knowing which engine and version you are targeting."
 
+**HGF-Web**: the reference library has no `breaking-changes.md`, no
+`deprecated-apis.md` and no `modules/` — read `VERSION.md`,
+`current-best-practices.md` and `ENGINE-CHANNEL.md`, then the project's own
+`AGENTS.md` and `rules/hgf-web/*.md`. Knowledge risk is always LOW and there is
+no primary engine specialist to consult; never WebSearch for HGF APIs — the
+current API is the source in `engines/hgf-web/framework/hgf/`. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §1, §4, §11.
+
 ### 0b. Design Context + Technical Requirements Extraction
 
 Read all approved design documents and extract technical requirements from each:
@@ -96,6 +104,13 @@ Read all files in `docs/architecture/` to understand what has already been decid
 List any ADRs found and their domains.
 
 ### 0d. Generate Knowledge Gap Inventory
+
+**HGF-Web**: the inventory is one line — every domain is `LOW RISK`, because the
+engine ships with the plugin and its current API is local source. Record
+`Engine: HGF-Web [version]` and `Knowledge source: LOCAL`, skip the HIGH/MEDIUM
+prompt below, and spend the effort on the fixed-layering check instead (see
+Phase 1). Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §1.
 
 Before proceeding, display a structured summary:
 
@@ -159,6 +174,16 @@ the next section. Write the approved layer map immediately to the skeleton file.
 layers, flag if it touches a HIGH or MEDIUM risk engine domain. Show the relevant
 engine reference excerpt inline.
 
+**HGF-Web**: the layer map is already fixed by the template, so this phase maps
+GDD systems onto existing directories instead of proposing new layers —
+`src/game/domain/` (rules), `src/game/data/` (numbers), `src/ui/` or
+`src/game/pages/` (presentation), `src/game/scene/` (Three), and the
+framework's `core` / `app` / `platform` under `src/framework/hgf/`, which is
+read-only. A system that would need a new layer, or a second state source or a
+second `requestAnimationFrame`, is a design problem to raise here, not a module
+to invent. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5.
+
 ---
 
 ## Phase 2: Module Ownership Map
@@ -183,6 +208,13 @@ relevant module reference doc. If an API is post-cutoff, flag it:
 ```
 
 Get user approval on the ownership map before writing.
+
+**HGF-Web**: in place of the per-API version check, list each module's imports
+against the layer table and the architecture validator
+(`node engines/hgf-web/tools/validate-architecture.mjs <项目目录>`, exit 1 on a
+violation) — that is the enforced version of this check. `src/framework/hgf/**`
+is never owned by game code. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §6.
 
 ---
 
@@ -220,6 +252,13 @@ These become the contracts programmers implement against.
 **Engine awareness check**: If any interface uses engine-specific types (e.g.
 `Node`, `Resource`, `Signal` in Godot), flag the version and verify the type
 exists and has not changed signature in the target engine version.
+
+**HGF-Web**: the boundaries that already exist and must not be re-invented are
+`runtime.dispatch(command)` (UI → domain, the only write path), the read-only
+snapshot (`runtime.getSnapshot()`), `formatNumber()`, theme tokens, and
+`RewardGate.claim()` / `deliverOnce()` for monetization. Write contracts as
+TypeScript against those. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5.
 
 ---
 
@@ -261,6 +300,14 @@ List all decisions made during this architecture session (Phases 1-4) that do
 not yet have a corresponding ADR, PLUS all uncovered Technical Requirements.
 Group by layer — Foundation first:
 
+**HGF-Web**: the template already decides the foundation (state source, tick,
+save/migration, i18n, ads/IAP seams), so those are **not** Required New ADRs —
+writing an ADR to "choose an event bus" or "choose a save system" for an HGF
+project is noise. An ADR is required only for what departs from the template:
+a new library, a new layer or state source, a change to the framework, or a
+save-field rename/semantics change (which also needs `VERSION` +1). Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5, §8.
+
 **Foundation Layer (must create before any coding):**
 - `/architecture-decision [title]` → covers: TR-[id], TR-[id]
 
@@ -273,6 +320,11 @@ Group by layer — Foundation first:
 
 Based on the full architecture, produce a complete list of ADRs that should exist
 but don't yet. Group by priority:
+
+**HGF-Web**: the three Foundation ADRs the Technical Setup gate expects are
+normally already satisfied by the template; still write ADRs for the departures
+listed in Phase 5, and do not pad the list with template-provided choices.
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4.
 
 **Must have before coding starts (Foundation & Core decisions):**
 - [e.g. "Scene management and scene loading strategy"]

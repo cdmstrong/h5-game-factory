@@ -76,6 +76,12 @@ Before drafting anything, read the relevant context:
 - If this is a Tuning change, also check `assets/data/` for the data file that
   holds the relevant values.
 
+**HGF-Web**: the data file is under `src/game/data/` (TypeScript tables, with
+`game-data.ts` as the aggregate entry) — there is no `assets/data/*.json` in an
+HGF project. For a Tuning change, read the table that holds the value and name
+that file in the spec. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4.
+
 Report what was found: "Found GDD at [path]. Relevant section: [section name].
 No conflicting quick specs found." (or note any conflicts found.)
 
@@ -84,6 +90,13 @@ No conflicting quick specs found." (or note any conflicts found.)
 ## 3. Draft the Quick Design Spec
 
 Use the appropriate spec format for the change category.
+
+**HGF-Web**: in the spec templates below, "not hardcoded" / `assets/data/...`
+means `src/game/data/**` (TypeScript tables, read-only at runtime, read by
+`domain/`) — there is no `assets/data/*.json` in an HGF project; write the real
+path into the spec. A tuning change that renames a save field or changes its
+meaning also requires a migration with `VERSION` +1 (adding a field does not).
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5.
 
 ### For Tuning changes
 
@@ -115,6 +128,13 @@ New value is [within / at the edge of / outside] the documented range.
 - [ ] Behavior difference is observable in [specific context]
 - [ ] No regression in [related behavior]
 ```
+
+**HGF-Web**: write the first criterion as "reads [new value] from
+`src/game/data/[file]`" and add "verified by `npx vitest run` (engine root) and
+`node scripts/verify.cjs`". A tuning change that needs a save migration (field
+renamed or its meaning changed) also requires `VERSION` +1 — adding a field does
+not. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5, §6.
 
 ### For Tweak and Addition changes
 

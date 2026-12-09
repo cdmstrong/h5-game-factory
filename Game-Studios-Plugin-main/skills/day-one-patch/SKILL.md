@@ -42,6 +42,8 @@ Read:
 If `production/stage.txt` is not `Release` or `Polish`:
 > "Day-one patch prep is for Release-stage projects. Current stage: [stage]. This skill is not appropriate until you are approaching launch."
 
+**HGF-Web**: there is no "gold master build" to lock and no cert submission — the release candidate is the `dist/` from `npx vite build` at a tagged commit, and a patch is a new `dist/`; a fix that touches the runtime framework goes through `hgf-sync.mjs`, never by editing `src/framework/hgf/` in the project. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §8. In the rest of this skill, read "gold master tag" as that tag and "patch build" as the rebuilt `dist/`.
+
 ---
 
 ## Phase 2: Scope the Patch
@@ -90,6 +92,8 @@ Spawn `release-manager` via Task. Ask them to produce a rollback plan covering:
 - Who is responsible for triggering the rollback
 - What player communication is required if a rollback occurs
 
+**HGF-Web**: rollback means re-publishing the previous `dist/` (rebuild from the tagged commit with `npx vite build` if the artifact is gone); there are no cert builds that cannot be rolled back, but a host portal may cache or review uploads, so note its constraints if one is used. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §1, §6.
+
 Present the rollback plan. Ask: "May I write this rollback plan to `production/releases/rollback-plan-[version].md`?"
 
 Do not proceed to Phase 4 until the rollback plan is written.
@@ -111,6 +115,8 @@ For each bug in the approved scope, spawn a focused implementation loop:
 
 For config/data-only fixes: make the change directly (no programmer agent needed). Confirm the value changed and re-run any relevant smoke test.
 
+**HGF-Web**: a data-only fix means editing `src/game/data/**` (the only place balance values live) — never the values inside `src/framework/hgf/` or a hand-written number in a page. After any fix run `npx tsc --noEmit` and `node scripts/verify.cjs` (plus `verify-save.cjs` for `ui_flat`); a fix that changes a save field's name or meaning also needs a migration and a `VERSION` bump. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5, §6.
+
 ---
 
 ## Phase 5: Patch QA Gate
@@ -127,6 +133,8 @@ Ask qa-lead to determine: **Is a targeted smoke check sufficient, or do any fixe
 Run the required QA scope:
 - **Targeted smoke check** — run `/smoke-check [affected-systems]`
 - **Broader regression** — run targeted tests in `tests/unit/` and `tests/integration/` for affected systems
+
+**HGF-Web**: the "broader regression" is `node scripts/verify.cjs` (plus `verify-save.cjs` for `ui_flat`) with a dev server on the template's port, plus the domain vitest run in the engine root — there is no `tests/integration/` suite in a generated project. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §7.
 
 QA verdict must be PASS or PASS WITH WARNINGS before proceeding. If FAIL: scope the failing fix out of the day-one patch and defer to 1.1.
 

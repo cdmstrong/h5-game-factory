@@ -71,6 +71,18 @@ For each story, find the evidence:
 
 Note what was found (path) or not found (gap) for each story.
 
+**HGF-Web**: the per-system directories do not exist — `tests/unit/*.test.ts` is
+flat (one domain file per template; `three_wave` ships none), there is no
+`tests/integration/`, and the browser-level evidence lives in
+`scripts/verify*.cjs` plus its screenshots under `shots/`. So:
+- Logic stories: glob `tests/unit/*.test.ts` and match by test title / `do_*`
+  method name, not by `[system]/[story-slug]_test.*`.
+- Integration stories: match the `check('<name>', …)` strings in
+  `scripts/verify.cjs` (and `verify-save.cjs` for `ui_flat`).
+- Visual/Feel and UI stories: also accept a `shots/*.png` path referenced by the
+  evidence doc or by `verify.cjs`.
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7.
+
 ---
 
 ## 4. Review Automated Test Quality (Logic / Integration)
@@ -109,6 +121,12 @@ Pattern: `test_[scenario]_[expected_outcome]`
 
 Flag functions named generically (`test_1`, `test_run`, `testBasic`) as
 **naming issues** — they make failures harder to diagnose.
+
+**HGF-Web**: the naming pattern is the template's — `describe('<系统> · <场景>')`
+with `it('<场景>，<预期>')` sentences in the game's language (the template tests
+are written that way). Do not flag Chinese `it(...)` titles as generic names;
+flag only titles that carry no expected outcome. `verify.cjs` check names follow
+`check('<类别>：<断言>', …)`.
 
 ### Formula traceability
 

@@ -21,8 +21,9 @@ Before asking anything, silently gather context so you can tailor your guidance.
 
 Check:
 - **Engine configured?** Read `.studio/technical-preferences.md`. If the Engine field contains `[TO BE CONFIGURED]`, the engine is not set.
+- **HGF-Web project already generated?** Check for `hgf_lock.json` (and `src/framework/hgf/`) at the project root — the marker of a project made by `hgf.sh new`. If it exists, the engine *is* effectively chosen even before `/setup-engine` runs.
 - **Game concept exists?** Check for `design/gdd/game-concept.md`.
-- **Source code exists?** Glob for source files in `src/` (`*.gd`, `*.cs`, `*.cpp`, `*.h`, `*.rs`, `*.py`, `*.js`, `*.ts`).
+- **Source code exists?** Glob for source files in `src/` (`*.gd`, `*.cs`, `*.cpp`, `*.h`, `*.rs`, `*.py`, `*.js`, `*.ts`). For an HGF-Web project, exclude `src/framework/hgf/` — that is the read-only runtime copy, not the user's code.
 - **Prototypes exist?** Check for subdirectories in `prototypes/`.
 - **Design docs exist?** Count markdown files in `design/gdd/`.
 - **Production artifacts?** Check for files in `production/sprints/` or `production/milestones/`.
@@ -165,6 +166,20 @@ The user needs creative exploration before anything else.
    - `/architecture-review` — bootstrap the TR requirement registry
    - `/gate-check` — validate readiness for next phase
 
+#### If the project is HGF-Web (any answer)
+
+**HGF-Web**: an H5 project is not scaffolded by hand and has no engine binary to install — it is generated from one of four templates, then `/game-studios-init`, then `/setup-engine` to record the engine. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §2, §3.
+
+When the workspace has `hgf_lock.json` (project already generated) and the user wants to keep building in it, say so and skip generation. When the user wants an H5 game and the workspace is empty, add this step to the front of whichever path they picked:
+
+```bash
+HGF="${CLAUDE_PLUGIN_ROOT}/skills/h5-game-factory/scripts/hgf.sh"
+"$HGF" new <模板> <目标目录> "<游戏名>" --no-git   # 目标必须是空目录/不存在
+cd <目标目录> && npm install
+```
+
+then `/game-studios-init`, then `/setup-engine`. Pick the template by what the game is: pure 2D play → `ui_flat`; 3D scene with DOM panels → `three_ui`; waves / enemy advance / shooting / tower defence → `three_wave`; text-only numbers → `text_idle`. The template decides the stack (Phaser 4 / Three.js / React 19 / no canvas), so there is no engine or language question to ask afterwards. Do not offer `/setup-engine godot 4.6`-style arguments for an HGF project.
+
 ---
 
 ## Phase 3c: Write Initial Stage File
@@ -232,6 +247,8 @@ Verdict: **COMPLETE** — user oriented and handed off to next step.
 - **User picks D but project is empty**: Gently redirect — "It looks like the project is a fresh template with no artifacts yet. Would Path A or B be a better fit?"
 - **User picks A but project has code**: Mention what you found — "I noticed there's already code in `src/`. Did you mean to pick D (existing work)?"
 - **User is returning (engine configured, concept exists)**: Skip onboarding entirely — "It looks like you're already set up! Your engine is [X] and you have a game concept at `design/gdd/game-concept.md`. Review mode: `[read from production/review-mode.txt, or 'lean (default)' if missing]`. Want to pick up where you left off? Try `/sprint-plan` or just tell me what you'd like to work on."
+- **User wants an H5 game but the workspace already has unrelated files**: `hgf.sh new` refuses a non-empty target. Generate into a sibling directory and say where it went — never delete or overwrite what is already there.
+- **User's concept needs a desktop cursor, an open world, or a native build**: that is outside what the four HGF templates carry. Say so plainly and offer the choice between reshaping the idea to H5 scope and picking a native engine via `/setup-engine` — do not silently pick one.
 - **User doesn't fit any option**: Let them describe their situation in their own words and adapt.
 
 ---

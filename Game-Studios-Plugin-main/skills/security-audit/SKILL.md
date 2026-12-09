@@ -41,6 +41,8 @@ Read `.studio/technical-preferences.md` to determine:
 - Target platforms (affects which attack surfaces apply)
 - Whether multiplayer/networking is in scope
 
+**HGF-Web**: the whole game runs in the player's browser with no server of its own, so "server-authoritative" checks have no server to point at — the real surfaces are the `localStorage` save (prefix `hgf:`), the ad / in-app-purchase provider callbacks, and the fact that every balance value is client-side. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §5, §11. Read `rules/hgf-web/hgf-monetization.md` and `rules/hgf-web/hgf-architecture.md` before auditing.
+
 ---
 
 ## Phase 2: Spawn Security Engineer
@@ -66,6 +68,8 @@ The security-engineer evaluates each of the following. Skip categories not appli
 - Are there any eval() or dynamic code execution calls near save loading?
 
 Grep patterns: `File.open`, `load`, `deserialize`, `JSON.parse`, `from_json`, `read_file` — check each for validation.
+
+**HGF-Web**: the save lives in the player's browser (`localStorage`, prefix `hgf:`) and the player can edit it with devtools, so "is the save validated before loading?" is the whole question — there is no file path to traverse and no server copy to compare against. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §5, §11. Check: every field read back goes through `fromDict` with a default and a bounds check rather than being trusted; a renamed or re-typed field has a migration and a `VERSION` bump (`rules/hgf-web/hgf-architecture.md`); and a tampered save cannot yield a paid entitlement — entitlement is decided by the platform provider's result, not by a flag in the save. Report "save is plaintext and unsigned" as an accepted-risk MEDIUM for a single-player H5 game unless the save grants anything of monetary value.
 
 ### Category 2: Network and Multiplayer Security (skip if single-player only)
 - Is game state authoritative on the server, or does the client dictate outcomes?
@@ -101,12 +105,16 @@ Grep for: `api_key`, `secret`, `password`, `token`, `private_key`, `DEBUG`, `pri
 
 Note: Client-side anti-cheat is largely unenforceable. Focus on server-side validation for anything competitive or monetised.
 
+**HGF-Web**: with no server, every progression value is client-side by construction, so this category reduces to *what the client is trusted to decide about money*. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §5. Check the two monetization paths in `rules/hgf-web/hgf-monetization.md`: (1) an ad reward is granted only through `RewardGate.claim()`, never from `outcome === 'completed'` — a direct grant misses repeat callbacks and the daily cap and is trivially replayed; (2) an in-app purchase is delivered only through `deliverOnce()` and only by reading `resultCode` (0 / 8 / 9 / 10), so a forged or repeated provider callback cannot ship twice, and a non-IAP channel is not blocked by a hand-written paywall on top of `isUnlocked`. Any game code that grants currency, items, or unlocks outside those two functions is a HIGH finding. Leaderboards, if any, are unverifiable on this stack — record that as accepted risk rather than a fixable bug.
+
 ### Category 6: Dependency and Supply Chain
 - Are any third-party plugins or libraries used? List them.
 - Do any plugins have known CVEs in the version being used?
 - Are plugin sources verified (official marketplace, reviewed repository)?
 
 Glob for: `addons/`, `plugins/`, `third_party/`, `vendor/` — list all external dependencies.
+
+**HGF-Web**: dependencies are npm packages, not engine addons, so inventory them from the project's `package.json` (`dependencies` + `devDependencies`) and `package-lock.json`, and check `src/framework/hgf/HGF_VERSION.txt` against `hgf_lock.json` — a hand-edited framework copy is drift, not a dependency. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §8, §11. Note in the report that the whole shipped bundle (framework + game code + `public/`) is readable by any player, so no secret may live in it.
 
 ---
 

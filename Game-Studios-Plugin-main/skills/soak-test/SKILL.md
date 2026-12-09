@@ -108,6 +108,26 @@ Engine-specific monitoring guidance:
 - Record: Physical Memory Used (MB), Physical Memory Available
 - Alert threshold: Physical Memory Used growth > 50MB over the full soak
 
+**HGF-Web**: there is no engine debugger or memory profiler — the soak is a long
+Playwright session against the dev server, and the metrics come from the browser
+and the page's own probes. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7, §11.
+
+- **Run it**: `npx vite --port <模板端口> --strictPort &`, then a Playwright
+  script that loops the core loop (through the `window.__*__` probes /
+  `data-testid` selectors) for the soak duration, taking a `page.screenshot()` at
+  each checkpoint.
+- **Record**: JS heap via `performance.memory` or CDP (`HeapProfiler`) at each
+  checkpoint; count of `pageerror` / `console.error` entries since the last
+  checkpoint; `window.__*__` probe values (they show state accumulation — e.g. a
+  counter that only overflows after N repetitions); a screenshot per checkpoint
+  for HUD drift.
+- **Alert threshold**: heap growing monotonically across 3+ checkpoints with no
+  level/scene change; any new `pageerror`; a probe value outside its GDD bounds.
+- **Time**: do not pace the soak with `waitForTimeout` and call the result a
+  leak — a slow machine stretches wall-clock time. Drive game time with
+  `page.clock` or `runtime.runSteps(n)` so N minutes of soak is N minutes of
+  *game* time (ENGINE-CHANNEL §7).
+
 ### Stability observation items (if focus = stability or all)
 
 At each checkpoint, note:
@@ -151,6 +171,9 @@ Before starting the soak:
   - **Godot**: Debugger → Monitors tab → Memory section visible
   - **Unity**: Memory Profiler window open
   - **Unreal**: `stat memory` ready in console
+  - **HGF-Web**: dev server running on the template port; Playwright soak script
+    capturing heap + `pageerror` count + a screenshot per checkpoint; game time
+    decoupled from wall-clock time (`page.clock` / `runSteps`)
 - [ ] Soak target confirmed: [session design intent from game concept]
 - [ ] Prior known issues to watch for: [from most recent playtest / qa-plan]
 
@@ -164,6 +187,12 @@ Before starting the soak:
 | Object Count | [record] |
 | FPS (first 30 seconds) | [record] |
 | [Engine-specific metric] | [record] |
+
+<!-- HGF-Web: replace the engine-specific row with these. -->
+<!-- | JS heap (performance.memory / CDP) | [record before first loop iteration] | -->
+<!-- | pageerror + console.error count | [0 expected] | -->
+<!-- | Probe values (window.__*__) | [record — state accumulation baseline] | -->
+<!-- | Screenshot | [path under shots/ or test-runs/] | -->
 
 ---
 
@@ -179,6 +208,12 @@ Before starting the soak:
 | Object Count | | | |
 | FPS | | | |
 | Crashes / Hangs | | | |
+
+<!-- HGF-Web: Object Count has no engine equivalent — use these rows instead. -->
+<!-- | JS heap | | | | -->
+<!-- | pageerror + console.error count | | | | -->
+<!-- | Probe values (window.__*__) | | | | -->
+<!-- | Screenshot path | | | | -->
 
 **Stability checks**:
 - [ ] No crash or hang since last checkpoint
@@ -277,6 +312,10 @@ If the verdict is FAIL, run `/smoke-check` again after fixing the issues."
 
 - **This skill generates a protocol — humans run it** — never attempt to
   run a soak test automatically. The observations require a human observer.
+  **HGF-Web**: the memory / stability half *can* be automated as a Playwright
+  loop against the dev server (see Phase 4), but the balance / fatigue half
+  cannot — keep a human in the loop for that, and say in the protocol which half
+  is scripted.
 - **Duration should match the game's session design** — a 5-minute game
   doesn't need a 4h soak; a city-builder might. Use judgment and ask if unclear.
 - **First soak should be `all` focus** — narrow focus (memory-only) is for

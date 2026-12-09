@@ -20,6 +20,8 @@ A test framework installed at sprint four costs 3 sprints.
 
 **Output:** `tests/` directory structure + `.github/workflows/tests.yml`
 
+**HGF-Web**: this skill **extends, never scaffolds** — the generated project already ships `scripts/verify.cjs` (+ `verify-save.cjs` for `ui_flat`) and `tests/unit/*.test.ts`, and vitest lives in the engine root rather than the project. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7.
+
 ---
 
 ## Phase 1: Detect Engine and Existing State
@@ -35,12 +37,20 @@ A test framework installed at sprint four costs 3 sprints.
    - Glob `.github/workflows/` — does a CI workflow file exist?
    - Glob `tests/gdunit4_runner.gd` (Godot) or `tests/EditMode/` (Unity) or
      `Source/Tests/` (Unreal) for engine-specific artifacts.
+   - **HGF-Web**: glob `scripts/verify*.cjs`, `tests/unit/*.test.ts`, and
+     `hgf_lock.json` instead. `hgf_lock.json` present = generated project, so
+     the template's own test assets count as existing infrastructure.
 
 3. **Report findings**:
    - "Engine: [engine]. Test directory: [found / not found]. CI workflow: [found / not found]."
    - If everything already exists AND `force` argument was not passed:
      "Test infrastructure appears to be in place. Re-run with `/test-setup force`
      to regenerate. Proceeding will not overwrite existing test files."
+   - **HGF-Web**: if `hgf_lock.json` exists, the default answer is "already in
+     place" — the only things this skill may add are `tests/README.md`,
+     `tests/smoke/critical-paths.md`, `tests/evidence/`, and
+     `.github/workflows/tests.yml`. It must never write a second test runner or
+     a parallel `tests/` suite.
 
 If the `force` argument is passed, skip the "already exists" early-exit and
 proceed — but still do not overwrite files that already exist at a given path.
@@ -76,6 +86,13 @@ already exist at these paths."
 
 Do not proceed without approval.
 
+**HGF-Web**: the plan above shrinks to the four additions listed in Phase 1
+(`tests/README.md`, `tests/smoke/critical-paths.md`, `tests/evidence/`,
+`.github/workflows/tests.yml`). Present it that way — do not propose a test
+runner, an `integration/` tree, or an install step; there is no engine binary to
+install and the template's `tests/unit/` already exists (three of four templates;
+`three_wave` ships none, so its plan says "add the first `tests/unit/*.test.ts`").
+
 ---
 
 ## Phase 3: Create Directory Structure
@@ -105,6 +122,25 @@ tests/
 ## Running Tests
 
 [Engine-specific command — see below]
+
+<!-- HGF-Web: replace the two lines above with the block below. -->
+<!--
+## Running Tests
+
+- Type check: `npx tsc --noEmit`
+- Domain unit tests: vitest is **not** a project dependency. It lives in the
+  engine root (`engines/hgf-web/package.json`, `vitest.config.ts` includes
+  `framework/**`, `templates/**/tests/unit/**`, `tools/**`). Run the engine
+  suite with `cd engines/hgf-web && npx vitest run`; for tests this project
+  added under `tests/unit/`, run vitest against the project with an explicit
+  include — never report "no tests" as a pass.
+- Browser acceptance: start the dev server on the template's port
+  (`npx vite --port <端口> --strictPort &`), then `node scripts/verify.cjs`
+  (`ui_flat` also has `node scripts/verify-save.cjs`). The script does not
+  start its own server; it finds the port through the template's URL env var
+  (`UI_FLAT_URL` / `THREE_UI_URL` / `THREE_WAVE_URL` / `MAYOR_URL`).
+- Build: `npx vite build`
+-->
 
 ## Test Naming
 
@@ -341,6 +377,85 @@ jobs:
 Note: UE CI requires a self-hosted runner with Unreal Editor installed.
 Set the `UE_EDITOR_PATH` environment variable on the runner.
 
+### HGF-Web
+
+**HGF-Web**: CI has no engine binary, no editor and no license secret — it is `npm install` → `npx tsc --noEmit` → `npx vite build` → unit tests → `node scripts/verify.cjs` against a dev server started in the same job. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7.
+
+Create `.github/workflows/tests.yml`:
+
+```yaml
+name: Automated Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Run HGF-Web Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '[NODE VERSION — confirm against the template Vite requirement]'
+
+      # The templates carry a package-lock.json, but new-game.mjs does not copy
+      # it, so a generated project has none until one is committed: `npm ci`
+      # fails before that, `npm install` does not.
+      - name: Install dependencies
+        run: npm install
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Build
+        run: npx vite build
+
+      # Unit tests — vitest is NOT a template dependency (it lives in the engine
+      # root, `engines/hgf-web/package.json`). The step below assumes the project
+      # added it (`npm i -D vitest`); the alternative is checking out the plugin
+      # and running `cd engines/hgf-web && npx vitest run`. Pick one and keep it —
+      # never delete the step. `three_wave` has no tests/unit/ at all.
+      - name: Unit tests
+        run: npx vitest run
+
+      # verify.cjs does not start its own server. Start one, wait until it
+      # answers, then run the script.
+      - name: Browser acceptance
+        run: |
+          npx vite --port [TEMPLATE PORT] --strictPort &
+          until curl -sf "http://127.0.0.1:[TEMPLATE PORT]/" > /dev/null; do sleep 1; done
+          node scripts/verify.cjs
+
+      - name: Upload Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots/
+```
+
+Notes for HGF-Web CI:
+- **Template port and env var** come from ENGINE-CHANNEL §6 (`ui_flat` 5193 /
+  `UI_FLAT_URL`, `three_ui` 5194 / `THREE_UI_URL`, `three_wave` 5199 /
+  `THREE_WAVE_URL`, `text_idle` 5196 / `MAYOR_URL`). If the job uses a port
+  other than the template default, export the env var instead of editing
+  `package.json`.
+- **`ui_flat` also runs** `node scripts/verify-save.cjs`.
+- **Browser**: `verify.cjs` drives Playwright — it tries `channel: 'chrome'`
+  first and falls back to bundled chromium. The runner needs a browser that
+  Playwright can launch; confirm which one exists on the chosen runner image
+  before relying on the step (ENGINE-CHANNEL §7).
+- **`three_wave` has no `tests/unit/`** — the unit-test step is a real gap for
+  that template, not a step to delete silently; say so in the plan.
+
 ---
 
 ## Phase 5: Create Smoke Test Seed
@@ -377,6 +492,11 @@ Create `tests/smoke/critical-paths.md`:
 8. No memory growth over 5 minutes of play (once core loop is implemented)
 ```
 
+**HGF-Web**: keep the list, change two lines — "launches to main menu" means
+`node scripts/verify.cjs` exits 0 with zero `pageerror` / `console.error`
+entries (it boots the real page in a browser), and "target hardware" is the
+template's phone viewport with touch (ENGINE-CHANNEL §6–§7, §10).
+
 ---
 
 ## Phase 6: Post-Setup Summary
@@ -411,6 +531,12 @@ Run /test-setup and write one example test before advancing.
 Verdict: **COMPLETE** — test framework scaffolded and CI/CD wired up.
 ```
 
+**HGF-Web**: the summary reports only what was actually added (the four
+additions from Phase 1), and step 1 of "Next steps" has no engine install — it
+is "nothing to install; run `npx tsc --noEmit` and `node scripts/verify.cjs`
+against a dev server". If the project is `three_wave`, say plainly that no unit
+test exists yet.
+
 ---
 
 ## Collaborative Protocol
@@ -424,3 +550,6 @@ Verdict: **COMPLETE** — test framework scaffolded and CI/CD wired up.
   It means "create any missing files even if the directory already exists."
 - For Unity CI, note that the `UNITY_LICENSE` secret must be configured
   manually. Do not attempt to automate license management.
+- **HGF-Web**: never create a second test runner, never add an engine install
+  step, never scaffold a parallel `tests/` suite next to the template's, and
+  never delete the unit-test step to make CI green.

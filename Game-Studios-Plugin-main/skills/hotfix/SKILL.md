@@ -93,6 +93,8 @@ Validate the fix by running targeted tests for the affected system. Check for re
 
 Update the hotfix record with root cause, fix details, and test results.
 
+**HGF-Web**: the minimal change is still minimal, but the framework copy is off-limits — if the root cause is in `src/framework/hgf/`, fix it in `${CLAUDE_PLUGIN_ROOT}/engines/hgf-web/framework/hgf/` and bring it in with `hgf-sync.mjs <项目目录>`, never by editing the project's copy; a hotfix that hand-edits it will be reported as drift by `hgf-sync.mjs --check`. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §8. Validate with `npx tsc --noEmit` and `node scripts/verify.cjs` (plus `verify-save.cjs` for `ui_flat`) against a dev server; if a save field changed name or meaning, add the migration and bump `VERSION` (§5).
+
 ---
 
 ## Phase 5: Collect Approvals
@@ -153,6 +155,8 @@ Output a deployment summary:
 Merge to: release branch AND development branch
 Next: /bug-report verify [BUG-ID] after deploy to confirm resolution
 ```
+
+**HGF-Web**: deploying is publishing a new `dist/` from `npx vite build` — there is no patcher and no engine version to bump; "rollback" is re-publishing the previous `dist/`. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §1, §6.
 
 ### Rules
 - Hotfixes must be the MINIMUM change to fix the issue — no cleanup, no refactoring

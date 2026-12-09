@@ -112,6 +112,8 @@ Before implementation begins, spawn the **engine UI specialist** (from `.studio/
 
 If no engine is configured, skip this step.
 
+**HGF-Web**: there is no engine UI specialist and no engine UI framework to choose — the question is which template layer the screen lives in (a React panel under `src/ui/`, a Phaser page under `src/game/pages/`, or an overlay on the Three scene), and the handoff to `ui-programmer` is the HGF UI rules in `rules/hgf-web/hgf-ui.md`: numbers through `formatNumber()`, colors and sizes from theme tokens, a separate Rectangle for Container input, no `create` override on Scene subclasses, React singletons created outside React with `stopSession()` (never `destroy()`) on cleanup, one rAF for Three, `getSnapshot()` per frame. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5.
+
 Delegate to **ui-programmer**:
 - Implement the UI following the UX spec and visual design spec
 - **Use patterns from `design/ux/interaction-patterns.md`** — do not reinvent patterns that are already specified. If a pattern almost fits but needs modification, note the deviation and flag it for ux-designer review.
@@ -123,12 +125,16 @@ Delegate to **ui-programmer**:
 - **If any new interaction pattern is created during implementation** (i.e., something not already in the pattern library), add it to `design/ux/interaction-patterns.md` before marking implementation complete
 - Output: implemented UI feature
 
+**HGF-Web**: the two input bullets above are N/A as written — the primary input is touch on a phone browser and the templates do not wire the Gamepad API, so the ui-programmer must make every verb finger-operable (no hover, no right-click), size hit areas for a finger, put `data-testid` on DOM controls, and remember that Phaser canvas buttons have no DOM and are driven by converting design coordinates to screen coordinates. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §7, §10.
+
 ### Phase 4: Review (parallel)
 
 Delegate in parallel:
 - **ux-designer**: Verify implementation matches wireframes and interaction spec. Test keyboard-only and gamepad-only navigation. Check accessibility features function correctly.
 - **art-director**: Verify visual consistency with art bible. Check at minimum and maximum supported resolutions.
 - **accessibility-specialist**: Verify compliance against the committed accessibility tier documented in `design/accessibility-requirements.md`. Flag any violations as blockers.
+
+**HGF-Web**: "keyboard-only and gamepad-only navigation" is replaced by touch verification — the ux-designer checks every verb at a phone viewport with touch (`hasTouch: true`), and the art-director checks the template's design size rather than a resolution range. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §7, §10.
 
 All three review streams must report before proceeding to Phase 5.
 

@@ -22,6 +22,8 @@ Read the argument for the launch date or `dry-run` mode. Dry-run mode generates 
 - Read any existing release checklist in `production/releases/`
 - Read the content calendar in `design/live-ops/content-calendar.md` if it exists
 
+**HGF-Web**: the release candidate is the static `dist/` from `npx vite build` — there is no engine binary, no platform SDK, no cert submission, and no engine version to bump; the platform section below collapses to "a phone browser". Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §1, §6, §10. When the project is HGF-Web, replace the items marked *(not HGF)* with the HGF equivalents given at each section.
+
 ---
 
 ## Phase 3: Scan Codebase Health
@@ -54,6 +56,8 @@ Generated: [Date]
 - [ ] Build size within platform limits
 - [ ] Build version correctly set and tagged in source control
 
+**HGF-Web**: "clean build" = `npx tsc --noEmit` clean + `npx vite build` exit 0; "unit tests" = domain vitest in the engine root (where the template has tests) and "integration tests" = `node scripts/verify.cjs` (plus `verify-save.cjs` for `ui_flat`) against a dev server; "build size within platform limits" = small enough for a phone to download. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §7.
+
 ### Code Quality
 - [ ] TODO count: [N] (zero required for launch, or documented exceptions)
 - [ ] FIXME count: [N] (zero required)
@@ -72,6 +76,8 @@ Generated: [Date]
 - [ ] Input validation on all server endpoints (if multiplayer)
 - [ ] Privacy policy compliance verified
 
+**HGF-Web**: there is no server and no anti-cheat — the save is plaintext in `localStorage` (prefix `hgf:`) and the whole bundle is readable by the player, so "save data encrypted" and "anti-cheat" have no HGF implementation; the checks that do apply are that ad rewards go through `RewardGate.claim()` and purchases through `deliverOnce()` reading `resultCode`, and that no secret is in the shipped bundle. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §5, §11; rule: `rules/hgf-web/hgf-monetization.md`. Record the unverifiable client-side state as accepted risk rather than as a passing check.
+
 ---
 
 ## 2. Content Readiness
@@ -84,6 +90,8 @@ Generated: [Date]
 - [ ] No missing or broken asset references
 - [ ] Asset naming conventions enforced
 
+**HGF-Web**: "no missing or broken asset references" means every file the game shows exists under `public/` and is present in `dist/` after the build — art generated into `assets/art/` must be copied into `public/assets/` first, and the domain layer must not import images. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §9.
+
 ### Text and Localization
 - [ ] All player-facing text proofread
 - [ ] No hardcoded strings (all externalized for localization)
@@ -91,6 +99,8 @@ Generated: [Date]
 - [ ] Text fits UI in all languages (text fitting pass complete)
 - [ ] Font coverage verified for all supported languages
 - [ ] Credits complete, accurate, and up to date
+
+**HGF-Web**: "font coverage" is about fonts bundled under `public/fonts/` — a browser has no system-font fallback, so a language with no bundled font renders as missing-glyph boxes; "no hardcoded strings" means text goes through `t()` / `tFormat()` with entries in `src/game/i18n-dict.ts`, verified by the engine-root tools `i18n-lint.mjs` and `i18n-check.mjs`. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §9, §10.
 
 ### Game Content
 - [ ] All levels/maps playable from start to finish
@@ -113,6 +123,8 @@ Generated: [Date]
 - [ ] All critical user paths tested on every platform
 - [ ] Edge cases tested (full storage, no network, suspend/resume)
 
+**HGF-Web**: "every platform" is one target class — a phone browser; a soak run is a long scripted Playwright session, not an engine window left open; "full storage / no network" should include `localStorage` being unavailable or cleared. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §7, §10.
+
 ### Platform Certification
 - [ ] PC: Steam/Epic/GOG SDK requirements met
 - [ ] Console: TRC/TCR/Lotcheck submission prepared
@@ -120,12 +132,16 @@ Generated: [Date]
 - [ ] Accessibility: minimum standards met (remapping, text scaling, colorblind)
 - [ ] Age ratings obtained (ESRB, PEGI, regional)
 
+**HGF-Web**: *(not HGF)* — there is no platform SDK and no certification submission for a plain H5 build; mark the PC / Console / Mobile items N/A unless the game is actually distributed through a host portal that has its own requirements (the provider SDKs live under `src/framework/hgf/platform/providers/`). Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §1, §11. Keep the accessibility and age-rating items.
+
 ### Performance
 - [ ] Target FPS met on minimum spec hardware
 - [ ] Load times within budget on all platforms
 - [ ] Memory usage within budget on all platforms
 - [ ] Network bandwidth within targets (if multiplayer)
 - [ ] No frame hitches in critical gameplay moments
+
+**HGF-Web**: "minimum spec hardware" is a mid-range phone browser, and "load times" start from the first request for a bundle the phone must download — check the `vite build` output size as part of this section. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §10.
 
 ---
 
@@ -194,6 +210,8 @@ Generated: [Date]
 - [ ] Incident response playbook reviewed by team
 - [ ] Rollback plan documented and tested
 - [ ] Hotfix pipeline tested (can ship emergency fix within 4 hours)
+
+**HGF-Web**: a fix ships as a new `dist/` from `npx vite build` (plus whatever the host uses to publish it) — there is no patcher and no engine version to bump; if the fix touched the runtime framework it must be made in `engines/hgf-web/framework/hgf/` and brought in with `hgf-sync.mjs`, never by editing the project's copy. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §8.
 - [ ] Communication plan for launch issues (who posts, where, how fast)
 
 ### Day-One Plan

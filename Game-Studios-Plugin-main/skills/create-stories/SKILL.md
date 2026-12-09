@@ -58,6 +58,13 @@ Read in full:
 
 Do not proceed to Step 3 until all referenced ADR files are confirmed present.
 
+**HGF-Web**: the story's "Engine" field is `HGF-Web [version]` and "Engine Notes"
+come from the ADR's `Verification Required` row (the commands that prove it) —
+there are no post-cutoff APIs to verify. Name the files the story may touch from
+the project's `AGENTS.md` "一个游戏只改这几处" table, and state explicitly that
+`src/framework/hgf/**` is off-limits. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5, §8.
+
 Report: "Loaded epic [name], GDD [filename], [N] governing ADRs (all confirmed present), control manifest v[date]."
 
 ---
@@ -178,6 +185,15 @@ Use `AskUserQuestion`:
 ---
 
 ## 6. Write Story Files
+
+**HGF-Web**: the Test Evidence paths in the template below are the generic ones;
+an HGF project's evidence is the template's `tests/unit/*.test.ts` run by
+`npx vitest run` in the engine root (`three_wave` has no unit tests, so its Logic
+evidence is the verify assertion), `scripts/verify.cjs` (plus `verify-save.cjs`
+for `ui_flat`) for Integration / UI / Config, and `page.screenshot()` frames under
+`shots/` for Visual/Feel. A new page or panel must add a verify assertion and a
+screenshot or the smoke goes red. Write those paths into the story. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §7.
 
 For each story, write `production/epics/[epic-slug]/story-[NNN]-[slug].md`:
 

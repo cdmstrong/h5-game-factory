@@ -91,6 +91,8 @@ Spawn the **primary engine specialist** in parallel (from `.studio/technical-pre
 
 If no engine is configured, skip the specialist spawn.
 
+**HGF-Web**: there is no engine specialist and no audio middleware — the framework has no audio service, the templates ship no audio files, and `three_wave` synthesizes its BGM with `AudioContext` oscillators. The plan must pick exactly one player per form (Phaser Audio for forms 1/2, a WebAudio wrapper for 3/4/5 — never both at once); the framework provides no audio buses, streaming or occlusion / reverb support to design against; static audio files must sit under the project's `public/` to be served by Vite. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §9, §11.
+
 ### Step 4: Code Integration (gameplay-programmer)
 Spawn the `gameplay-programmer` agent to:
 - Implement audio manager system or review existing

@@ -135,6 +135,7 @@ items pass or are explicitly marked N/A with a stated reason.
   is likely to touch, implementation notes or a verification requirement are
   included. If the story clearly does not touch engine APIs (e.g., it is a
   pure data/config change), "N/A — no engine API involved" is acceptable.
+  **HGF-Web**: there are no post-cutoff engine APIs to flag (knowledge risk is always LOW — the runtime source is the reference), so engine notes should instead name the template layer the story touches (`src/game/domain`, `src/game/data`, `src/game/pages`, `src/game/scene`, `src/ui`, `src/theme`) and the `rules/hgf-web/*.md` rules that apply; `src/framework/hgf/**` is off-limits. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §1, §4, §5.
 - [ ] **Control manifest rules noted**: Relevant layer rules from the control
   manifest are referenced, OR "N/A — manifest not yet created" is stated.
   This item auto-passes if `docs/architecture/control-manifest.md` does not

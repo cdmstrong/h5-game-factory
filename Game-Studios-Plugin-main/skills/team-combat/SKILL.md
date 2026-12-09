@@ -72,6 +72,8 @@ Then spawn the **primary engine specialist** to validate the proposed architectu
 - Any proposed APIs that are deprecated or changed in the pinned engine version?
 - Output: engine architecture notes — incorporate into the architecture before Phase 3 begins
 
+**HGF-Web**: there is no engine specialist to spawn — validate the architecture against the HGF layer rules instead: combat rules and formulas live in `src/game/domain/` (pure TS, no engine imports), tuning values in `src/game/data/` (read-only at runtime), VFX in `src/game/scene/` (Three) or the Phaser page, and there is no physics backend, LOD or occlusion system. Run `node "${CLAUDE_PLUGIN_ROOT}/engines/hgf-web/tools/validate-architecture.mjs" <项目目录>` on the result. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5, §11.
+
 Use `AskUserQuestion`:
 - Prompt: "Architecture sketch complete. Approve to proceed with parallel implementation."
 - Options:

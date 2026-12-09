@@ -97,6 +97,16 @@ what has been implemented. Use Glob and Grep to locate files.
 - Scene files may include both gameplay content and system/UI scenes; the scan
   counts all matches and notes this caveat
 
+**HGF-Web**: none of the scene/data globs above match an HGF project — there are
+no `.tscn` / `.unity` / `.umap` / `.tres` / `.asset` files. Scan instead:
+- content definitions — `src/game/data/**` (every table: enemies, items,
+  upgrades, waves, levels, policies, events — count entries per table)
+- visual content — `public/assets/**` (the files the build actually serves) and
+  `assets/art/**` (the manifest side); an asset present only under `assets/art/`
+  is not in the game, so report it as "specified, not placed"
+- text content — `src/game/i18n-dict.ts` and any string tables
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §9.
+
 ---
 
 ## Phase 3 — Gap Report

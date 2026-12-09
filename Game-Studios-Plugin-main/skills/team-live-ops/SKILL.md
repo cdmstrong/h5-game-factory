@@ -77,6 +77,8 @@ Delegate to **economy-designer**:
 - Verify no pay-to-win items in premium track
 - Output: economy design doc with reward tables, pricing, and currency flow
 
+**HGF-Web**: the reward track has to be deliverable through the HGF monetization gates — ad rewards are granted only via `RewardGate.claim()` (never from `outcome === 'completed'`), purchases are delivered by `deliverOnce()` looking only at `resultCode`, and every grant must be idempotent because a callback can repeat; a season that pays out on a raw ad callback is out of spec. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §5.
+
 ### Phase 4: Analytics and Success Metrics (parallel with Phase 3)
 Delegate to **analytics-engineer**:
 - Read the season brief

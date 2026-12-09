@@ -13,6 +13,8 @@ model: sonnet
 
 Read the argument for the target platform (`pc`, `console`, `mobile`, or `all`). If no platform is specified, default to `all`.
 
+**HGF-Web**: `pc` and `console` do not apply (HGF delivers Web only) — use the `web` section below instead of the platform sections; `mobile` overlaps with it, since a phone browser is the primary surface. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §1, §10.
+
 ---
 
 ## Phase 2: Load Project Context
@@ -54,6 +56,8 @@ Generated: [Date]
 - [ ] Build version number correctly set ([version])
 - [ ] Build is reproducible from tagged commit
 
+**HGF-Web**: the build is `npx vite build` (there is no engine export step, no export templates, and no engine version to bump); "all assets included" means every file under `public/` is in `dist/`; "build version" is the project's own version in `package.json`, since the framework version is pinned separately in `hgf_lock.json`. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §8.
+
 ### Quality Gates
 - [ ] Zero S1 (Critical) bugs
 - [ ] Zero S2 (Major) bugs -- or documented exceptions with producer approval
@@ -65,6 +69,8 @@ Generated: [Date]
   - [ ] No memory leaks over extended play sessions
 - [ ] No regression from previous build
 - [ ] Soak test passed (4+ hours continuous play)
+
+**HGF-Web**: "soak test" means a long scripted Playwright session against the dev server or `dist/`, not an engine soak run — there is no engine binary and no window to leave open; "no memory leaks over extended play sessions" is observed through the browser (heap growth across the session). Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §7.
 
 ### Content Complete
 - [ ] All placeholder assets replaced with final versions
@@ -119,6 +125,23 @@ Add platform-specific sections based on the argument:
 - [ ] Push notification permissions handled correctly
 - [ ] In-app purchase flow tested (if applicable)
 - [ ] App size within store limits
+```
+
+**For `web` (HGF-Web — replaces the `pc` / `console` sections, and covers what `mobile` would):**
+```markdown
+### Platform Requirements: Web (HGF-Web)
+- [ ] `npx tsc --noEmit` clean
+- [ ] `node scripts/verify.cjs` exits 0 with zero page errors / console errors (`verify-save.cjs` too, for `ui_flat`) — dev server on the template's port
+- [ ] `npx vite build` exits 0; `dist/` is the release candidate
+- [ ] Bundle size recorded and small enough for a phone to download
+- [ ] Every asset the game shows is under `public/` (art copied in from `assets/art/`, not only referenced there)
+- [ ] Fonts for every shipped language are bundled under `public/fonts/` (no system-font fallback in a browser)
+- [ ] Touch is a primary input: no core mechanic needs hover, drag-to-aim, or right-click
+- [ ] Playable at the template's design resolution and at a phone viewport with touch
+- [ ] Save/load survives a reload (and a migration, if a field was renamed — `VERSION` bumped)
+- [ ] Ad rewards go through `RewardGate.claim()`; in-app purchases through `deliverOnce()` reading `resultCode` (`rules/hgf-web/hgf-monetization.md`)
+- [ ] `node engines/hgf-web/tools/validate-architecture.mjs <project>` exits 0
+- [ ] `hgf-sync.mjs <project> --check` reports no drift (the framework copy was not hand-edited)
 ```
 
 **Store and launch sections (all platforms):**

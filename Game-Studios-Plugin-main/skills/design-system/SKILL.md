@@ -196,6 +196,20 @@ If no engine reference docs exist (engine not yet configured), show a short note
 > "No engine configured yet — skipping technical feasibility check. Run
 > `/setup-engine` before moving to architecture if you haven't already."
 
+**HGF-Web**: there are no `modules/[domain].md` or `breaking-changes.md` files to
+read. Read `VERSION.md`, `current-best-practices.md` and `ENGINE-CHANNEL.md`
+instead, plus the project's `AGENTS.md` and `rules/hgf-web/*.md`; the "Knowledge
+Gaps" line in the brief is always "None — HGF-Web's current API is local source,
+never WebSearch it". The constraints that actually shape an HGF GDD are fixed:
+rules live only in `src/game/domain/` as pure TypeScript (commands named `do_*`,
+state advanced by `tick` / `runSteps`, time injectable), numbers live only in
+`src/game/data/`, the UI only dispatches commands and reads a snapshot, there is
+no engine physics backend and no audio service, and there is a single
+`requestAnimationFrame`. Write the GDD's rules in those terms — a rule phrased
+as an engine node, a scene object, or a per-entity component does not map onto
+this stack. Details:
+`${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5, §9, §11.
+
 **Step 4 — Ask before proceeding:**
 
 Use `AskUserQuestion`:
@@ -621,6 +635,17 @@ be independently verifiable by a QA tester without reading the GDD.
 
 **Cross-reference**: Include criteria that verify cross-system interactions work,
 not just this system in isolation.
+
+**HGF-Web**: acceptance criteria must be checkable with what the stack has — a
+domain rule by `npx vitest run` in the engine root (it covers `framework/**` and
+the template's `tests/unit/**`; a test the game adds itself needs vitest run
+against the project with an explicit include, because the project has no vitest),
+a page/panel behaviour by `node scripts/verify.cjs` (Playwright, real input, a
+probe such as `window.__<GAME>__` or a `data-testid`), and "the player can reach
+the outcome" by a frame sequence, not by entering a screen. A criterion that can
+only be checked in an editor is not verifiable here. Performance budget answers
+are about phone download size and frame time on a phone browser, not draw calls.
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6, §7, §10.
 
 ---
 

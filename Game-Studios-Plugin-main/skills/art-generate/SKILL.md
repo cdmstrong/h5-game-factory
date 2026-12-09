@@ -141,6 +141,14 @@ For each approved asset, in order:
    to spec before verification, never silently ship the model's default.
 6. **Verify** the file exists, has non-zero size, and matches the declared
    dimensions/format. Failed verification = asset stays `Needed`, report it.
+7. **HGF-Web only — place the asset in the build.** A generated file under
+   `assets/art/` is not in the game until it is copied into the project's
+   `public/assets/` (or the template's `public/`), because Vite serves only
+   `public/`. Copy after verification, keep the file name, and record **both**
+   paths in the manifest (source `assets/art/...`, served `public/assets/...`).
+   The domain layer never imports raw image files, and nothing under
+   `src/game/domain/` or `src/framework/hgf/` is touched.
+   Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §9.
 
 The pure prompt files are model-neutral and reusable across providers: a spec
 approved once can be generated with OpenAI now and Gemini or fal.ai later
@@ -166,6 +174,10 @@ Write `/art-generate` report to `design/assets/generation-report-[date].md`:
 | ASSET-001 | ... | api:openai | gpt-image-2.5-sunburst | design/assets/prompts/asset-001.txt | assets/art/char/... | abc... | 0.04 | Generated |
 | ASSET-002 | ... | none (prompt only) | — | design/assets/prompts/asset-002.txt | — | — | — | Needs manual generation |
 
+<!-- HGF-Web: add a "Served Path" column (`public/assets/...`) and a
+     "Placed in build: yes / no" column. An asset with Status Generated but
+     Placed = no is not in the game yet. -->
+
 **Summary:** [N] generated, [M] prompt-only, [K] failed.
 **Routes used:** [list]
 **Prompt source:** `design/assets/specs/*.md` — Generation Prompt body only; spec metadata was not sent to the model.
@@ -178,9 +190,14 @@ Write `/art-generate` report to `design/assets/generation-report-[date].md`:
 - Run `/asset-audit art` to verify naming, dimensions, and format compliance.
 - If assets need character animation, run `/art-generate <character>` again
   after approving the master stills — it will use the cloud video route.
-- For HGF-Web projects: generated art goes into `public/` (or the template's
+- **For HGF-Web projects**: generated art goes into `public/` (or the template's
   asset dir) only after copying from `assets/art/` — the domain layer never
-  imports raw image files.
+  imports raw image files. The copy is step 7 of Phase 3, not a follow-up: an
+  asset left only under `assets/art/` is not in the game. A new font follows the
+  same rule and must be packaged under `public/fonts/` (the browser has no
+  system-font fallback). Then run `/asset-audit art`, which checks the
+  `public/` tree against the manifest.
+  Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §9.
 - This is the **only** production-stage art bridge for the interactive
   workflow: `/asset-spec` writes specs and prompts, `/art-generate` turns
   approved specs into pixels, then `/asset-audit` verifies them. The

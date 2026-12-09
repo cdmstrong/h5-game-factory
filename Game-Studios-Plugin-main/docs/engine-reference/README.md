@@ -27,6 +27,27 @@ Each engine gets its own directory:
     └── ...
 ```
 
+### Exception: `hgf-web/` is local, not WebSearch-populated
+
+`hgf-web/` is the plugin's own bundled H5 engine (Vite + TypeScript + Phaser 4 /
+Three.js / React 19). It does not follow the structure above and is never
+populated by `/setup-engine` from the web:
+
+```
+hgf-web/
+├── VERSION.md                 # Pinned HGF runtime version; knowledge source is LOCAL
+├── current-best-practices.md  # Points at rules/hgf-web/*.md and engines/hgf-web/docs/
+└── ENGINE-CHANNEL.md          # The shared engine channel every skill reads: directory
+                               # ownership, commands and ports, testing and evidence,
+                               # art/audio placement, what does not exist
+```
+
+Its "latest API" is always the code in `${CLAUDE_PLUGIN_ROOT}/engines/hgf-web/framework/hgf/`.
+**Never WebSearch for HGF APIs, versions, or best practices** — read the local
+runtime, `rules/hgf-web/*.md`, and `ENGINE-CHANNEL.md` instead. There is no
+`breaking-changes.md`, `deprecated-apis.md`, or `modules/` directory for HGF,
+and no engine-specialist agent.
+
 ## How Agents Use These Files
 
 Engine-specialist agents are instructed to:
@@ -61,3 +82,5 @@ Engine-specialist agents are instructed to:
 - Include code examples showing correct/incorrect patterns
 - Link to official documentation URLs for verification
 - Only document things that differ from the model's training data
+- `hgf-web/` is exempt from the URL rule and the structure above: its sources are
+  the local runtime and the plugin's own rules, so it cites paths, not websites

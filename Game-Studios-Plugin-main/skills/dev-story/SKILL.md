@@ -170,6 +170,8 @@ engine risk.
 specialist, even for non-engine-facing stories. High risk means the ADR records
 assumptions about post-cutoff engine APIs that need expert verification.
 
+**HGF-Web**: there is no engine specialist agent and knowledge risk is always LOW (the runtime source in `engines/hgf-web/framework/hgf/` is the reference), so route by directory instead: `src/game/domain/**` → `gameplay-programmer`, `src/game/data/**` → `systems-designer`, `src/ui/**` and `src/game/pages/**` → `ui-programmer`, `src/game/scene/**` → `technical-artist`, and `src/framework/hgf/**` is off-limits (change it in `engines/hgf-web/`, then sync). The agent's authority is the `h5-game-factory` skill plus `rules/hgf-web/*.md` — name in the brief which of those rule files govern its files. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4, §5, §11.
+
 ---
 
 ## Phase 4: Implement

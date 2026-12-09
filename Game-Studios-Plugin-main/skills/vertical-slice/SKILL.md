@@ -130,6 +130,20 @@ is demonstrable. Each round:
 2. Agent fixes errors or adjusts systems
 3. Repeat until the full [start → challenge → resolution] cycle is playable
 
+**HGF-Web**: the slice is a generated project, not a hand-written directory.
+Generate it from the template that matches the game (`hgf.sh new <模板> <目录>
+"<名字>"`, `npm install`) instead of creating
+`prototypes/[concept-name]-vertical-slice/` from scratch, and change only the
+files the generated `AGENTS.md` lists. The "run the build" round is the agent's
+own: `npx tsc --noEmit`, then `npx vite --port <端口> --strictPort &` and
+`node scripts/verify.cjs` — which drives the real page through the loop and
+writes `shots/*.png`. Evidence for the debrief is `page.screenshot()`
+BEFORE / ACTION / AFTER sequences at the template viewport plus a phone viewport
+with touch; decouple game time with `page.clock` or `runtime.runSteps(n)` before
+recording anything about timing. "Technical Findings" then means browser and
+bundle findings (frame timing at the phone viewport, `npx vite build` size),
+not engine issues. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §2–§3, §6–§7, §10.
+
 **Sunk cost checkpoint (day 3 of planned timeline):** If the full game loop cycle
 is not yet demonstrable, stop and reassess. Either the scope is too large or an
 architectural assumption is wrong. Surface the blocker explicitly rather than
@@ -159,6 +173,11 @@ changes the experience slightly but produces far more granular UX data.
 **Async remote option:** Record a Loom or OBS session — give someone the build,
 ask them to record their screen + audio, and send you the video. You get genuine
 first-impression data without synchronous scheduling. Works across timezones.
+
+**HGF-Web**: the build is a URL, not a file to send — `npx vite --port <端口>` on
+a reachable host, or the static `dist/` from `npx vite build`. Ask the tester to
+open it on a **phone**, since touch at a phone viewport is the real target; a
+desktop recording says little about it.
 
 **Testing AI, NPC, or complex system behavior before it's fully implemented?** Use the
 **Wizard of Oz** technique: one person plays normally while a second person secretly

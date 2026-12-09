@@ -56,6 +56,21 @@ by default.
 For Unreal projects: automation logs go to `Saved/Logs/`. Grep for
 `Result: Success` and `Result: Fail` patterns.
 
+**HGF-Web**: there is no engine test-result artifact — vitest prints a summary to
+stdout and `scripts/verify.cjs` prints one `✅` / `❌` line per check, so CI logs
+are the history. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7.
+
+- **Unit tests**: vitest output. To get JUnit XML, run it with a reporter
+  (`npx vitest run --reporter=junit --outputFile=test-results/vitest.xml`) —
+  vitest is installed in the engine root, not in a generated project.
+- **Browser checks**: `verify.cjs` prints `✅ <name> · <detail>` / `❌ <name> · <detail>`
+  and exits non-zero on any failure; treat each check name as a test id.
+- **Two suites, two histories.** Keep them separate: a domain unit test and a
+  `verify.cjs` check are not the same test and their pass rates are not
+  comparable.
+- There is no `test-results/` directory in a generated project unless CI uploads
+  one as an artifact; check the workflow's artifact upload first.
+
 ### Option B — Local log files
 
 If a path argument is provided, read that file directly.
@@ -91,6 +106,12 @@ For each CI log or result file found, parse:
 
 Build a table: `test_id → [run1_result, run2_result, run3_result, ...]`
 
+**HGF-Web** log patterns:
+- vitest: `✓` / `×` (or `PASS` / `FAIL`) next to the test name, plus a
+  `Tests  N passed | M failed` summary line.
+- `verify.cjs`: `✅ <name>` / `❌ <name>`; count `pageerror` and `console.error`
+  entries — a check that "passed" in a run with page errors is not a clean pass.
+
 ---
 
 ## 4. Identify Flaky Tests
@@ -121,6 +142,20 @@ For each flaky test, classify the likely cause:
 Use Grep to check the test file for timing calls, randf, global state access,
 or equality comparisons on floats to narrow down the cause.
 
+**HGF-Web**: the overwhelmingly common cause in a `verify.cjs` check is
+`await page.waitForTimeout(ms)` used as "wait for the game to advance" — the
+result then depends on machine speed and load. The fix is to wait on a probe
+value (`page.waitForFunction(() => window.__<GAME>__ …)`), or to decouple time
+with Playwright's `page.clock` (`install` / `pauseAt` / `runFor` /
+`fastForward`) or `runtime.runSteps(n)` through `page.evaluate`. In domain unit
+tests the equivalent smell is `Date.now()` / `performance.now()` / `Math.random()`
+inside the code under test: pass `now` into `GameRuntime` and use
+`runtime.runSteps(n)` instead of real timers. Other HGF-specific causes: a check
+that reads `window.__*__` before the probe is written (wait for it to exist
+first), a React StrictMode double-mount that the test mistakes for two sessions,
+and floating-point equality on numbers produced by `formatNumber()` rather than
+on the raw value. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §7.
+
 ---
 
 ## 5. Recommend Action
@@ -132,6 +167,15 @@ For each flaky test:
 > `@pytest.mark.skip` / `[Ignore]` / `GdUnitSkip` annotation. Log it in
 > `tests/regression-suite.md` quarantine section. The test is now opt-in only.
 > Fix the root cause before removing quarantine."
+
+**HGF-Web quarantine**: `it.skip` / `describe.skip` for a vitest test.
+`scripts/verify.cjs` is a plain Node script built on `check(name, ok, detail)`
+calls — it has no skip annotation, so quarantining a browser check means
+temporarily not executing that `check` call and saying so in the decision log.
+**A `verify.cjs` check is never quarantined by deletion** — every check is a
+project rule (`rules/hgf-web/hgf-qa.md`: a new page must be asserted in smoke).
+Remove a check only with a logged decision, and the page/feature it covers must
+be covered another way.
 
 **Investigate and fix soon (Moderate):**
 > "This test is intermittently unreliable. Root cause appears to be [cause].

@@ -27,6 +27,13 @@ If no argument, ask the user which system to check.
 Read relevant files from `assets/data/` and `design/balance/` for the identified domain.
 Note every file read — they will appear in the Data Sources section of the report.
 
+**HGF-Web**: balance values do not live in `assets/data/` — they live in
+`src/game/data/**`, with `src/game/data/game-data.ts` as the aggregation entry
+(the template's generated `AGENTS.md` lists exactly which data file owns which
+numbers). `src/game/data/**` is **read-only at runtime**; this skill reads it and
+proposes edits, it never rewrites values itself, and rules code must not mutate
+it. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §4–§5.
+
 ---
 
 ## Phase 3: Read Design Document
@@ -97,6 +104,20 @@ Run domain-specific checks:
 [Specific values with suggested adjustments and rationale]
 ```
 
+**HGF-Web**: the "Data Sources Analyzed" list is the `src/game/data/**` files, and
+the report should state **how each claim could be checked**, because there is no
+balance simulation harness:
+- `three_wave` has **no unit tests at all** — its regression evidence is
+  `node scripts/verify.cjs` (against a dev server) plus the domain probes
+  (`window.__*__`). A balance claim about `three_wave` that nothing asserts is
+  unverified; say so.
+- The other three templates have `tests/unit/*.test.ts`; a recommended change to
+  a value that a template test asserts (e.g. "config is self-consistent: no
+  duplicate ids, price above cost") will turn that test red — name the test.
+- Numbers the player sees go through `formatNumber()`; a "value looks wrong on
+  screen" claim must be checked at the formatted layer, not the raw value.
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7.
+
 ---
 
 ## Phase 6: Fix & Verify Cycle
@@ -111,7 +132,15 @@ After presenting the report, use `AskUserQuestion`:
 If [A]:
 - Ask which issue to address first (refer to the Recommendations table by priority row)
 - Guide the user to update the relevant data file in `assets/data/` or formula in `design/balance/`
+  - **HGF-Web**: the data file is under `src/game/data/**` (the generated
+    `AGENTS.md` names the exact file). Only the data file changes — never the
+    rule code in `src/game/domain/` and never `src/framework/hgf/`.
 - After each fix, offer to re-run the relevant balance checks to verify no new outliers were introduced
+  - **HGF-Web**: "re-run the checks" means `npx tsc --noEmit`, the unit tests
+    (engine-root `npx vitest run`, or the project's if vitest was added), and
+    `node scripts/verify.cjs` against a dev server — `rules/hgf-web/hgf-qa.md`
+    makes those the gate before a commit. `three_wave` has no unit tests, so
+    there the gate is type check + `verify.cjs` + `npx vite build`.
 - If the fix changes a tuning knob defined in a GDD or referenced by an ADR, remind the user:
   > "This value is defined in a design document. Run `/propagate-design-change [path]` on the affected GDD to find downstream impacts before committing."
 

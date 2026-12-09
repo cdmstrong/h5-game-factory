@@ -71,6 +71,13 @@ Before running anything, understand the environment:
 Report findings before proceeding: "Environment: [engine]. Test directory:
 [found / not found]. CI configured: [yes / no]. QA plan: [path / not found]."
 
+**HGF-Web**: Phase 1's "verify `tests/` exists, else stop and send the user to
+`/test-setup`" does not apply as written. A generated project has
+`scripts/verify.cjs` as its real test entry point, and `tests/` may legitimately
+be absent (`three_wave` ships no `tests/unit/`). Check `scripts/verify*.cjs` and
+`hgf_lock.json` first; a missing `tests/` is then a **coverage note** in the
+report, not a stop.
+
 ---
 
 ## Phase 2: Run Automated Tests
@@ -112,15 +119,47 @@ Frontend or CI pipeline. Please confirm test status manually."
 
 **HGF-Web:**
 ```bash
+npx tsc --noEmit 2>&1
 npx vitest run 2>&1
-node scripts/verify.cjs 2>&1
 npx vite build 2>&1
+node scripts/verify.cjs 2>&1
 ```
-If `node_modules` is missing, run `npm install` first. If `scripts/verify.cjs`
-does not exist (non-template project), run only `npx vitest run` and
-`npx vite build`. A non-zero exit code from any command is a FAIL; parse the
-vitest summary for pass/fail counts. `scripts/verify.cjs` produces screenshots
-under `shots/` — note their paths in the report.
+**HGF-Web**: the suite is four commands rather than one engine invocation — type check, unit tests, build, then the real-browser acceptance script. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7.
+
+- **Prerequisite — dev server.** `scripts/verify.cjs` does **not** start one. Start
+  `npx vite --port <模板端口> --strictPort &` first (`ui_flat` 5193, `three_ui`
+  5194, `three_wave` 5199, `text_idle` 5196). If the server is on another port,
+  pass the template's URL env var (`UI_FLAT_URL` / `THREE_UI_URL` /
+  `THREE_WAVE_URL` / `MAYOR_URL`) — never edit the template's default port.
+- **Prerequisite — dependencies.** If `node_modules` is missing, run
+  `npm install` first.
+- **Unit tests: `npx vitest run` is not runnable in a generated project as-is.**
+  vitest is **not** a project dependency; it lives in the engine root
+  (`engines/hgf-web/package.json`, `vitest.config.ts` includes `framework/**`,
+  `templates/**/tests/unit/**`, `tools/**`). Either run the engine suite
+  (`cd "${CLAUDE_PLUGIN_ROOT}/engines/hgf-web" && npx vitest run`) or, for tests
+  the project added itself, point the engine root's binary at the project:
+  `cd <项目> && "${CLAUDE_PLUGIN_ROOT}/engines/hgf-web/node_modules/.bin/vitest" run`
+  (or `--root <项目>` from the engine root). Do **not** run `npx vitest` inside the
+  project — it cannot resolve vitest and would download a different version. If
+  neither ran, record unit tests as **NOT RUN** — do not count them as passing.
+- **`three_wave` has no `tests/unit/`** — there is no template unit suite to run;
+  its regression is `verify.cjs` alone. Record that as a coverage note, not a
+  failure.
+- `ui_flat` also has `node scripts/verify-save.cjs` — run it too when save logic
+  changed.
+- If `scripts/verify.cjs` does not exist (non-template project), run only
+  `npx tsc --noEmit`, the unit-test command, and `npx vite build`.
+- A non-zero exit code from any command is a FAIL. Parse the vitest summary for
+  pass/fail counts; `verify.cjs` prints one ✅/❌ line per check and writes
+  screenshots under `shots/` — note their paths in the report.
+- **Page / console errors are a FAIL for this report even when the script exits
+  0.** `ui_flat` and `text_idle` only print `⚠️ 页面错误` and exit on failed
+  checks alone; `three_ui` and `three_wave` fail the exit code on `pageerror`
+  but still only warn on `console.error`. So read the `⚠️` lines in every case —
+  do not rely on the exit code for this.
+- Record `vite build` output size — the target is a phone browser, so a size jump
+  is a finding.
 
 **Unknown engine / not configured:**
 "Engine not configured in `.studio/technical-preferences.md`. Run
@@ -180,7 +219,13 @@ MISSING entries are advisory gaps. They do not cause a FAIL verdict but must
 appear prominently in the report and must be resolved before `/story-done` can
 fully close those stories.
 
----
+**HGF-Web**: Phase 3 globs `tests/unit/[system]/` and `tests/integration/[system]/`
+under a per-system layout. HGF projects have a flat `tests/unit/*.test.ts`
+(one domain file per template, plus whatever the game adds) and no
+`tests/integration/`, so match by filename against the story's system instead of
+by directory. `verify.cjs` assertions are integration-level evidence: a story
+whose behaviour is asserted there counts as covered for the Integration row.
+Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §6–§7.
 
 ## Phase 4: Run Manual Smoke Checks
 
@@ -278,7 +323,25 @@ options:
 
 For any selected item, ask the user to briefly describe what failed before generating the report.
 
----
+**HGF-Web**: the platform batches above are PC / console / mobile-native
+batches. HGF delivers Web only, so `--platform pc` / `--platform console` do not
+apply (no Gamepad API, no native window); the relevant batch is a **phone
+browser** one, and it replaces "Mobile platform" for this engine:
+
+```
+question: "Phone browser — select any items that FAILED (leave all unselected if everything passed):"
+multiSelect: true
+options:
+  - "Touch input at phone viewport — FAILED (describe issue after)"
+  - "Text renders as tofu / fallback font — FAILED (describe after)"
+  - "Layout breaks at the template's design resolution — FAILED (describe after)"
+  - "Background / foreground transition (tab hidden) — FAILED (describe after)"
+  - "Bundle too large for a phone download — FAILED (describe after)"
+```
+
+Evidence for these is `verify.cjs` at the template viewport plus one Playwright
+context with `hasTouch: true` and `deviceScaleFactor: 2` — not a native device
+build. Details: `${CLAUDE_PLUGIN_ROOT}/docs/engine-reference/hgf-web/ENGINE-CHANNEL.md` §7, §10.
 
 ## Phase 5: Generate Report
 
@@ -305,6 +368,16 @@ NOT RUN ([reason])]
 [If NOT RUN:]
 "Manual confirmation required: did tests pass in your local IDE or CI? This
 will determine whether the automated test row contributes to a FAIL verdict."
+
+[If HGF-Web, add one row per command, since there is no single runner:]
+| Check | Result |
+|-------|--------|
+| `npx tsc --noEmit` | [PASS / FAIL] |
+| Unit tests (vitest) | [PASS ([N]) / FAIL / NOT RUN (reason)] |
+| `npx vite build` | [PASS ([size]) / FAIL] |
+| `node scripts/verify.cjs` | [PASS ([N] checks) / FAIL / NOT RUN (no dev server)] |
+| Page / console errors | [0 / [N] — any is a FAIL] |
+| Screenshots | [paths under `shots/`] |
 
 ---
 
