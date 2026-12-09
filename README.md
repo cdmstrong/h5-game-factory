@@ -56,6 +56,7 @@ pnpm arch          # 分层校验：依赖方向 + 引擎无关层
 | `docs/08-Factory工具链.md` | Phase 3：new-game / sync / release / 架构校验 |
 | `docs/09-3D微缩城市场景风格.md` | **已验证风格规范**：低矮玩具城市 + solidify 描边 + 参考三灯配置；含可运行 Demo 与截图 |
 | `docs/10-波次射击模板.md` | **three_wave 模板**：波次成长/小怪、BOSS 霸体与酸弹、击退冷却制、冰冻、9 个踩坑记录 |
+| `docs/11-Babylon融合方案.md` | **Babylon 作为第三个渲染后端**：render-babylon 边界、两个 spike、工具链登记清单、lock 词汇 P0 |
 | `docs/HARNESS.md` | HGF 运行时框架与 CCGS 开发 harness 的分工、版本锁定、submodule 维护 |
 | `docs/workflows/github.md` | GitHub 流程：默认 private、SSH remote、建仓、工厂/游戏仓库更新 |
 | `docs/workflows/i18n.md` | 多语言：中文原文即 key、locale 持久化、漏翻检查 |
