@@ -39,7 +39,7 @@
 16. **React 模板里，单例必须在 React 之外创建**（`src/app/game.ts`）；
     组件 cleanup 只调 `stopSession()`，**不许调 `destroy()`**——
     StrictMode 双挂载会解绑 store，表现为"点了按钮 UI 不动"。
-17. **Three 只有一个 rAF**（`ThreeHost` 内部）；组件里不许再开 `requestAnimationFrame`。
+17. **渲染宿主只有一个循环**：Three 在 `ThreeHost` 内部、Babylon 在 `render-babylon/babylon-runtime.ts`；组件里不许再开 `requestAnimationFrame` 驱动 3D 场景，也不许自己调 `scene.render()`。
 18. **每帧读 `runtime.getSnapshot()`**，不要用 React state 驱动 3D 动画（会晚一帧）。
 
 ## 一个游戏只改这几处（按模板）

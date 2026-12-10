@@ -34,7 +34,7 @@ const EXCLUDE_PATTERNS = [/\.test\.ts$/, /^tsconfig\.json$/, /\.DS_Store$/, /^no
  * 于是 `new-game` 裁掉它、`hgf-sync` 又当"框架文件"补回来，
  * 两个工具对同一个目录的认知不一致（表现为新项目首次 `--check` 必红）。
  */
-const RENDERER_DIRS = ['render-phaser', 'render-three', 'ui-rex'];
+const RENDERER_DIRS = ['render-phaser', 'render-three', 'render-babylon', 'ui-rex'];
 
 function parseArgs(argv) {
     const args = { target: null, check: false, all: false };

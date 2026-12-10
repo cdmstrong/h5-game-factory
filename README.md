@@ -72,6 +72,7 @@ framework/hgf/          框架唯一真相，引擎无关
   platform/             storage · save-service · ads · iap
   platform/providers/   leyuan233（233 乐园渠道）
   render-three/         three-runtime · three-input · three-fallback
+  render-babylon/       babylon-runtime · babylon-input · fallback · diagnostics · disposal
   render-phaser/        Phaser 基座占位（抽出时机：第二款 Phaser 游戏）
   ui-rex/               RexUI 适配层占位（只服务 render-phaser）
   ui-react/             three-host · hooks · runtime-store
@@ -84,7 +85,7 @@ templates/
 
 city-world/             第一款用工厂生成的游戏（市长养成日记）
 
-spikes/                 已通过的可行性验证工程（a/b/c + d2 Babylon 宿主）
+spikes/                 已通过的可行性验证工程（a/b/c + d2 Babylon 宿主，消费框架代码）
 ```
 
 ## 两种形态共用同一层

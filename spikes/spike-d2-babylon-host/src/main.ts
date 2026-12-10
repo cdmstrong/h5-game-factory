@@ -1,6 +1,10 @@
 /**
  * Spike D2 入口：验证 Babylon 能不能当 HGF 的第三个渲染后端。
  *
+ * **宿主、拾取、投影全部来自 `framework/hgf/render-babylon/`**——
+ * 这个 spike 现在验的就是框架代码本身，不是它的一份拷贝。
+ * 只有场景内容（box / 实例 / DOM 覆盖层）留在这里。
+ *
  * 9 项（与 docs/11-Babylon融合方案.md §3 一一对应）：
  *   1. Engine/Scene 初始化，容器内只有 1 个 canvas
  *   2. 单 render loop（没有第二个 rAF）
@@ -13,15 +17,10 @@
  *   9. HMR 不产生第二个 Engine
  */
 
-import { createBabylonHost, type BabylonHost } from './babylon-host';
+import { createBabylonRuntime, type BabylonRuntime } from '../../../framework/hgf/render-babylon/babylon-runtime';
+import { createBabylonInput, projectToScreen } from '../../../framework/hgf/render-babylon/babylon-input';
 import { buildSpikeScene, type SpikeScene } from './scene';
 import { probe } from './probe/registry';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector';
-// Babylon 按子路径 import 时，pick / pickingRay 是**副作用模块**：
-// 不 import 它，scene.pick 仍然存在但永远返回 hit=false（静默失败，不报错）。
-// 这是 Babylon 与 Three 最大的差异之一，必须写进 render-babylon 的文档。
-import '@babylonjs/core/Culling/ray';
-import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root 不存在');
@@ -33,7 +32,7 @@ container.style.cssText = 'position:absolute;inset:0;overflow:hidden';
 root.appendChild(container);
 
 type Mounted = {
-    host: BabylonHost;
+    runtime: BabylonRuntime;
     spike: SpikeScene;
     /** 实时投影：box 中心 → 屏幕坐标（engine resize 之后才有效） */
     computePick: () => { x: number; y: number; name: string } | null;
@@ -41,72 +40,46 @@ type Mounted = {
 };
 
 function mount(): Mounted {
-    const host = createBabylonHost({
-        container,
-        onFrame: (delta) => {
-            // 让场景有可见变化，便于截图比对
-            void delta;
-        },
-    });
-
-    const spike = buildSpikeScene(host);
+    const runtime = createBabylonRuntime({ container });
+    const spike = buildSpikeScene(runtime);
 
     /**
-     * 5/6. 拾取 + 投影：把 box 中心投影到屏幕坐标，供 verify.cjs 点击。
-     *
-     * 注意：**不能**在 mount 时算一次就缓存——那时 engine 还没 resize，
-     * getRenderWidth() 可能是 0，投影会得到 NaN。必须按需实时算。
-     * 这与 Three 那边"投影前先 updateMatrixWorld"是同一类坑。
+     * 投影不能缓存：mount 时 engine 可能还没 resize，getRenderWidth() 为 0，
+     * 投影会得到 NaN（而 scene.pick 拿到 NaN 同样静默不命中）。这里按需实时算。
      */
     const computePick = (): { x: number; y: number; name: string } | null => {
-        const scene = host.scene;
-        const engine = host.engine;
-        const renderW = engine.getRenderWidth();
-        const renderH = engine.getRenderHeight();
-        const rect = engine.getRenderingCanvas()?.getBoundingClientRect();
-        if (!renderW || !renderH || !rect || rect.width <= 0) return null;
-
-        const mesh = spike.pickable as AbstractMesh;
-        scene.updateTransformMatrix();
-        const viewport = host.camera.viewport.toGlobal(renderW, renderH);
-        const projected = Vector3.Project(
-            mesh.getAbsolutePosition(),
-            mesh.getWorldMatrix(),
-            scene.getTransformMatrix(),
-            viewport,
+        const rect = runtime.canvas.getBoundingClientRect();
+        if (rect.width <= 0) return null;
+        const projected = projectToScreen(
+            runtime,
+            spike.pickable.getAbsolutePosition(),
+            spike.pickable.getWorldMatrix(),
         );
-        if (!Number.isFinite(projected.x) || !Number.isFinite(projected.y)) return null;
-
-        const scale = rect.width / renderW;
+        if (!projected) return null;
+        const scale = rect.width / runtime.engine.getRenderWidth();
         return {
             x: rect.left + projected.x * scale,
             y: rect.top + projected.y * scale,
-            name: mesh.name,
+            name: spike.pickable.name,
         };
     };
 
-    // —— 5. 拾取：pointerup 落在 canvas 上时做 scene.pick
-    const canvas = host.engine.getRenderingCanvas();
-    const onPointerUp = (event: PointerEvent): void => {
-        const rect = canvas?.getBoundingClientRect();
-        if (!rect) return;
-        const hit = host.scene.pick(event.clientX - rect.left, event.clientY - rect.top, (mesh) => mesh.isPickable);
-        if (hit?.hit && hit.pickedMesh) {
-            probe.pass('scene.pick 命中', `${hit.pickedMesh.name} @ (${Math.round(event.clientX)}, ${Math.round(event.clientY)})`);
-        } else {
-            probe.fail('scene.pick 命中', `( ${Math.round(event.clientX)}, ${Math.round(event.clientY)} ) 未命中`);
-        }
-    };
-    canvas?.addEventListener('pointerup', onPointerUp);
+    // 拾取走框架的 createBabylonInput（它自带 Culling/ray 副作用 import）
+    const input = createBabylonInput({
+        runtime,
+        pickables: () => [spike.pickable],
+        onPick: (result) => probe.pass('scene.pick 命中', `${result.name} · distance=${result.distance.toFixed(2)}`),
+        onMiss: () => probe.fail('scene.pick 命中', '未命中'),
+    });
 
     return {
-        host,
+        runtime,
         spike,
         computePick,
         teardown: () => {
-            canvas?.removeEventListener('pointerup', onPointerUp);
+            input.dispose();
             spike.teardown();
-            host.dispose();
+            runtime.dispose();
         },
     };
 }
@@ -117,44 +90,42 @@ let current = mount();
 probe.run('Engine 初始化', () => {
     const canvases = container.querySelectorAll('canvas').length;
     if (canvases !== 1) throw new Error(`容器内 canvas=${canvases}，应为 1`);
-    return `canvas=${canvases} · ${current.host.engine.getRenderWidth()}x${current.host.engine.getRenderHeight()}`;
+    return `canvas=${canvases} · ${current.runtime.engine.getRenderWidth()}x${current.runtime.engine.getRenderHeight()}`;
 });
-
-// —— 7. thinInstances 已在 scene.ts 里上报
 
 // —— 3. resize
 window.addEventListener('resize', () => {
-    probe.pass('resize 后尺寸同步', `${current.host.engine.getRenderWidth()}x${current.host.engine.getRenderHeight()}`);
+    probe.pass(
+        'resize 后尺寸同步',
+        `${current.runtime.engine.getRenderWidth()}x${current.runtime.engine.getRenderHeight()}`,
+    );
 });
 
 // —— 8. 统计
 setTimeout(() => {
     probe.run('统计可读', () => {
-        const s = current.host.stats();
+        const s = current.runtime.stats();
         if (s.activeMeshes < 1) throw new Error('activeMeshes=0');
         return `fps=${s.fps.toFixed(1)} · meshes=${s.activeMeshes} · textures=${s.textures}`;
     });
     probe.run('render loop 在跑', () => {
-        if (current.host.frameCount < 3) throw new Error(`frameCount=${current.host.frameCount}`);
-        return `frameCount=${current.host.frameCount}`;
+        if (current.runtime.frameCount < 3) throw new Error(`frameCount=${current.runtime.frameCount}`);
+        return `frameCount=${current.runtime.frameCount}`;
     });
 }, 600);
 
 /**
- * 暴露给 verify.cjs 的控制面：
- *   remount(n)  —— 连续挂卸 n 次，验 canvas 残留与纹理缓存增长
- *   pickAt()    —— 返回当前投影坐标
- *   host()      —— 只读诊断
+ * 暴露给 verify.cjs 的控制面。
  */
 (window as unknown as { __SPIKE_D2_CTRL__: unknown }).__SPIKE_D2_CTRL__ = {
     remount(times: number) {
-        const texturesBefore = current.host.stats().textures;
+        const texturesBefore = current.runtime.stats().textures;
         for (let i = 0; i < times; i += 1) {
             current.teardown();
             current = mount();
         }
         const canvases = container.querySelectorAll('canvas').length;
-        const texturesAfter = current.host.stats().textures;
+        const texturesAfter = current.runtime.stats().textures;
         probe.run('dispose 后无残留', () => {
             if (canvases !== 1) throw new Error(`挂卸 ${times} 次后 canvas=${canvases}`);
             if (texturesAfter > texturesBefore + 2) {
@@ -170,23 +141,22 @@ setTimeout(() => {
         return pick;
     },
     stats() {
-        return current.host.stats();
+        return current.runtime.stats();
     },
     pause() {
-        current.host.pause();
-        return current.host.running;
+        current.runtime.pause();
+        return current.runtime.running;
     },
     resume() {
-        current.host.resume();
-        return current.host.running;
+        current.runtime.resume();
+        return current.runtime.running;
     },
 };
 
-probe.pass('spike 已挂载', 'Babylon 9.x · @babylonjs/core');
+probe.pass('spike 已挂载', 'framework/hgf/render-babylon · @babylonjs/core 9.x');
 
 /**
  * 9. HMR：模块被替换时先销毁旧的 Engine，避免 Vite 热更叠出第二个。
- *    这条纪律要写进 framework/hgf/render-babylon：不许用模块级单例，用 hot.dispose。
  */
 if (import.meta.hot) {
     import.meta.hot.dispose(() => {

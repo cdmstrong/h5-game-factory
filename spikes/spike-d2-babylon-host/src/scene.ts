@@ -1,11 +1,9 @@
 /**
- * Spike D2 的验证场景。
+ * Spike D2 的场景内容（只搭最少几样，够验 9 项）。
  *
- * 只搭最少的几样东西，刚好够验 9 项：
- *   - 一个可拾取的 box（验 scene.pick）
- *   - 一个 thinInstances 组（验实例化 + 实例颜色，对应 Three 的 InstancedMesh）
- *   - 一个用于投影的锚点（验 Vector3.Project 与 DOM 覆盖层对齐）
- *   - 一个 DOM 覆盖层按钮（验拾取不被 DOM 抢走 / 也不穿透）
+ * 注意：**宿主本身来自 framework/hgf/render-babylon/**，这个文件只有场景内容。
+ * 提升前宿主在本目录的 babylon-host.ts，现在已删除——spike 直接消费框架，
+ * 保证"spike 验过的代码"和"框架里的代码"是同一份。
  */
 
 import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
@@ -13,7 +11,7 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
-import type { BabylonHost } from './babylon-host';
+import type { BabylonRuntime } from '../../../framework/hgf/render-babylon/babylon-runtime';
 import { probe } from './probe/registry';
 
 export type SpikeScene = {
@@ -24,8 +22,8 @@ export type SpikeScene = {
     teardown(): void;
 };
 
-export function buildSpikeScene(host: BabylonHost): SpikeScene {
-    const { scene } = host;
+export function buildSpikeScene(runtime: BabylonRuntime): SpikeScene {
+    const { scene } = runtime;
 
     // —— 1. 可拾取 box
     const pickable = MeshBuilder.CreateBox('pickable-box', { size: 1.4 }, scene);
@@ -39,6 +37,8 @@ export function buildSpikeScene(host: BabylonHost): SpikeScene {
     base.isVisible = false;
     const instMat = new StandardMaterial('instanced-mat', scene);
     instMat.diffuseColor = new Color3(1, 1, 1);
+    // StandardMaterial 没有 useVertexColor；thinInstance 的 color buffer 自动乘上
+    instMat.specularColor = new Color3(0.1, 0.1, 0.1);
     base.material = instMat;
 
     const count = 200;
@@ -61,8 +61,6 @@ export function buildSpikeScene(host: BabylonHost): SpikeScene {
     }
     base.thinInstanceSetBuffer('matrix', matrices, 16, true);
     base.thinInstanceSetBuffer('color', colors, 4, true);
-    // StandardMaterial 没有 useVertexColor；thinInstance 的 color buffer 由材质自动乘上
-    instMat.specularColor = new Color3(0.1, 0.1, 0.1);
 
     probe.pass('thinInstances 建立', `${count} 个实例，带实例颜色`);
 
@@ -92,7 +90,7 @@ export function buildSpikeScene(host: BabylonHost): SpikeScene {
     button.textContent = '+1';
     button.style.cssText = 'pointer-events:auto;cursor:pointer;border:0;border-radius:6px;padding:2px 10px;background:#38bdf8;color:#0b1220;font:600 13px system-ui';
     overlay.appendChild(button);
-    host.engine.getRenderingCanvas()?.parentElement?.appendChild(overlay);
+    runtime.canvas.parentElement?.appendChild(overlay);
 
     let coins = 10;
     const onBuy = (): void => {

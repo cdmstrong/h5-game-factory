@@ -87,8 +87,25 @@ thinInstance 的 `color` buffer 由材质自动乘上，不需要（也不存在
 3. **Babylon 的 `scene.pick` 用 canvas 内坐标**（clientX - rect.left），
    不是 clientX。Three 的 `Raycaster` 用 NDC，两者别混。
 
+## 2026-12-10 · 提升到框架后复跑
+
+宿主 / 拾取 / 投影 / 降级 / 诊断已经提升到 `framework/hgf/render-babylon/`，
+本 spike 改成**直接 import 框架模块**，删掉了本地的 `src/babylon-host.ts`。
+这样"spike 验过的代码"和"框架里的代码"是同一份，不存在两份实现漂移。
+
+```text
+命令：npx vite --port 5382 + node scripts/verify.cjs
+结果：11/11 通过
+构建：1,693.67 kB / gzip 402.64 kB（与提升前一致）
+```
+
+改造时踩到一个工具链问题（不是 Babylon 的问题）：框架文件在 vite root 之外时，
+裸导入 `@babylonjs/core` 会从框架目录向上找 `node_modules` 而找不到，Vite 报 500。
+解法是 `resolve.alias` 显式指到本 spike 的 `node_modules` + `server.fs.allow` 放开仓库根。
+**正式模板不需要这些**——`hgf-sync` 会把框架拷进 `src/framework/hgf/`，走普通 Node 解析。
+
 ### 下一步
 
 - 人工验第 9 项：改 `src/scene.ts` 存盘，看 `document.querySelectorAll('canvas').length` 是否仍为 1
-- 把 `babylon-host.ts` / 拾取 / 投影三块提升到 `framework/hgf/render-babylon/`
-- 跑 d1（原生 DOM HUD），再决定 `babylon_wave` 的 UI 层形态
+- 建 `templates/babylon_wave/`（这一步才需要定 UI 层用原生 DOM 还是 React）
+- 跑 d1（原生 DOM HUD）为 UI 层决策取证

@@ -161,7 +161,7 @@ async function replaceInTree(dir, replacements) {
 }
 
 /** 框架里所有"按形态取舍"的子目录 */
-const ALL_RENDERER_DIRS = ['render-phaser', 'render-three', 'ui-react', 'ui-rex'];
+const ALL_RENDERER_DIRS = ['render-phaser', 'render-three', 'render-babylon', 'ui-react', 'ui-rex'];
 
 /**
  * lock 里的 `renderers` 必须是**框架目录名**，不是引擎名。

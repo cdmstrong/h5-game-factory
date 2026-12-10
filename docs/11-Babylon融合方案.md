@@ -90,17 +90,25 @@ spike 放进 `templates/` 会被 `pnpm release` 当正式模板验收，没有�
 `LocaleToggle.tsx`（33 行）改写成原生 DOM + TS，保持 `data-testid` 与
 `verify.cjs` 的选择器不变，让现有断言能跑。**不动引擎、不动 framework。**
 
-## 4. 阶段 1：`render-babylon/` 的产品化
+## 4. 阶段 1：`render-babylon/` 的产品化 —— 🟡 框架模块已完成
+
+**已落地（本次）：** `framework/hgf/render-babylon/` 五个文件 + README，
+并已登记进 `hgf-sync` / `new-game` / `validate-architecture`。
+spike-d2 现在**直接 import 框架模块**（删掉了本地的 `babylon-host.ts`），
+所以"验过的代码"就是框架里的代码，11/11 仍然通过。
+
+**未做：** 模板 `templates/babylon_wave/`（这一步才需要决定 UI 层用原生 DOM 还是 React）。
 
 ### 目录与职责
 
 ```text
-framework/hgf/render-babylon/
-  babylon-runtime.ts       # Engine / Scene / 主循环 / resize / visibility / dispose
-  babylon-input.ts         # pointer → scene.pick，DOM 覆盖层不穿透
+framework/hgf/render-babylon/          ✅ 已建
+  babylon-runtime.ts       # Engine / Scene / Camera / 主循环 / resize / visibility / dispose
+  babylon-input.ts         # scene.pick + projectToScreen（自带 Culling/ray 副作用 import）
   babylon-fallback.ts      # WebGL 探测 + 降级占位（复制 three-fallback 的判断，不 import render-three）
-  babylon-diagnostics.ts   # fps / active meshes / draw calls / 纹理缓存
-  babylon-disposal.ts      # 材质 / 纹理 / mesh 的释放辅助
+  babylon-diagnostics.ts   # fps / activeMeshes / textures；draw call 走懒加载的 createDrawCallCounter
+  babylon-disposal.ts      # 只清场景内容（切关卡）/ 释放单个 mesh
+  README.md                # 体积、三个坑、边界、分层
 ```
 
 命名跟现有惯例对齐（`three-runtime.ts` / `three-input.ts` / `three-fallback.ts`）。
