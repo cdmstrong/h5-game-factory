@@ -44,6 +44,14 @@ node tools/hgf-sync.mjs <项目> --check   # 只查一个项目
 - 框架里删掉的文件，同步时在拷贝里也删掉
 - lock 记录 `frameworkVersion / renderers / frameworkHash / syncedAt`
 
+**`renderers` 存的是框架目录名，不是引擎名。** 合法值：
+`render-phaser` / `render-three` / `render-babylon` / `ui-rex` / `ui-react`（零引擎模板写 `[]`）。
+`new-game.mjs` 直接用 `keepFrameworkDirs` 生成它，两个工具共用同一份词汇。
+
+历史上这里写过 `['three', 'react']`（引擎名），`hgf-sync` 过滤后得到 `[]`，
+新项目第一次同步就删掉了 `render-three`，而 `ui-react/three-host.tsx` 还 import 着它。
+`hgf-sync` 现在带兼容映射（`three → render-three` 等），旧项目不会因为词汇不一致而丢目录。
+
 **验证方式**：往拷贝里追加一行再跑 `--check`，能报 `内容不同：core/result.ts` 且 exit=1。
 
 ### `tools/new-game.mjs` · 脚手架
@@ -92,10 +100,10 @@ pnpm arch
 
 | 规则 | 说明 |
 |---|---|
-| `core / app / platform` 不 import 引擎与 UI 库 | Phaser / Three / React / RexUI / Zustand / Motion / Tailwind |
+| `core / app / platform` 不 import 引擎与 UI 库 | Phaser / Three / Babylon / React / RexUI / Zustand / Motion / Tailwind |
 | `core / app` 不碰 DOM API | `platform` 豁免（storage 与 safe-area 需要） |
-| 层间依赖方向 | 只允许 `app → core`、`platform → core`、`render-* → core/app/platform`、`ui-react → …+render-three` |
-| 模板游戏代码不绕适配层 | `three_ui` 只有 `game/scene/` 与 `main.tsx` 能 import three；`ui_flat` 只有装配入口能 import rex 插件 |
+| 层间依赖方向 | 只允许 `app → core`、`platform → core`、`render-* → core/app/platform`、`ui-react → …+render-three/render-babylon` |
+| 模板游戏代码不绕适配层 | 任何带 `hgf_lock.json` 的项目，除框架拷贝 / `main.*` / `game/scene/` / `.d.ts` 外不许直接 import `three` 或 `@babylonjs/*`；`phaser4-rex-plugins` 只能走 `scenes/rex-ui.ts` |
 
 **验证方式**：故意放两个违规文件（core 里用 `window`、UI 组件里 import three），全部被抓出；
 删除后恢复全绿。第一次实现时两个违规都**漏报**了，根因是

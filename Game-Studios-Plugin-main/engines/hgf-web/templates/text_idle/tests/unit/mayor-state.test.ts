@@ -40,6 +40,8 @@ describe('MayorState · 月度结算', () => {
     it('无政策时：收税、民意自然回落（首月有就职演讲 +5）', () => {
         const state = new MayorState();
         state.firedEvents = new Set(['first_month']); // 排除 once 事件干扰
+        // 随机事件会改 coins（暴雨内涝 -3），不压住 Math.random 这条断言就是 flaky 的
+        vi.spyOn(Math, 'random').mockReturnValue(0.99);
         const before = state.coins;
         const approvalBefore = state.approval;
 
@@ -73,6 +75,8 @@ describe('MayorState · 月度结算', () => {
         const state = new MayorState();
         state.doEnact('austerity'); // minApproval 20
         state.approval = 10;
+        // 同上：暴雨内涝（chance 0.08）会扣 3 万，必须压住随机源
+        vi.spyOn(Math, 'random').mockReturnValue(0.99);
         const coinsBefore = state.coins;
 
         state.tick(1);

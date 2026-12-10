@@ -30,7 +30,6 @@ const VERSION_FILE = path.join(FRAMEWORK, 'HGF_VERSION.txt');
 const TEMPLATE_META = {
     ui_flat: {
         label: '扁平皮 · Phaser 4 + RexUI（形态 1）',
-        renderers: ['phaser'],
         /** 该模板需要的框架子目录；不在列表里的会被裁掉 */
         keepFrameworkDirs: ['render-phaser', 'ui-rex'],
         stateFile: 'src/game/domain/tycoon-state.ts',
@@ -45,7 +44,6 @@ const TEMPLATE_META = {
     },
     text_idle: {
         label: '纯文字皮 · React DOM（形态 5，零引擎）',
-        renderers: [],
         keepFrameworkDirs: ['ui-react'],
         stateFile: 'src/game/domain/mayor-state.ts',
         pageDir: null,
@@ -59,7 +57,6 @@ const TEMPLATE_META = {
     },
     three_ui: {
         label: '3D 展示皮 · Three + React DOM（形态 3）',
-        renderers: ['three', 'react'],
         keepFrameworkDirs: ['render-three', 'ui-react'],
         stateFile: 'src/game/domain/shop-state.ts',
         pageDir: null,
@@ -73,7 +70,6 @@ const TEMPLATE_META = {
     },
     three_wave: {
         label: '波次射击皮 · Three + React DOM（形态 3/4，含 BOSS/冰冻/击退）',
-        renderers: ['three', 'react'],
         keepFrameworkDirs: ['render-three', 'ui-react'],
         stateFile: 'src/game/domain/highway-state.ts',
         pageDir: null,
@@ -158,7 +154,7 @@ async function replaceInTree(dir, replacements) {
 }
 
 /** 框架里所有"按形态取舍"的子目录 */
-const ALL_RENDERER_DIRS = ['render-phaser', 'render-three', 'ui-react', 'ui-rex'];
+const ALL_RENDERER_DIRS = ['render-phaser', 'render-three', 'render-babylon', 'ui-react', 'ui-rex'];
 
 /**
  * 保留某基座目录时，里面这些文件也要删（引擎专属）。
@@ -167,6 +163,20 @@ const ALL_RENDERER_DIRS = ['render-phaser', 'render-three', 'ui-react', 'ui-rex'
  * 目录级裁剪管不住这种跨目录依赖（实测踩到）。
  */
 const ENGINE_ONLY_FILES = ['ui-react/three-host.tsx'];
+
+/**
+ * lock 里的 `renderers` 必须是**框架目录名**，不是引擎名。
+ *
+ * 历史坑：这里曾写过 `['three', 'react']`（引擎名），而 `hgf-sync.mjs` 的
+ * `detectRenderers()` 只认目录名，过滤后得到 `[]`，于是新项目第一次
+ * `hgf-sync` 就把 `render-three` 删了，`ui-react/three-host.tsx` 还 import 着它。
+ *
+ * `keepFrameworkDirs` 本身就是这份词汇的子集，所以 lock 直接抄它，
+ * 不再单独维护第二个列表——两个列表就是上次漂移的来源。
+ */
+function lockRenderersOf(meta) {
+    return [...meta.keepFrameworkDirs];
+}
 
 async function copyFramework(targetDir, meta) {
     const { rm } = await import('node:fs/promises');
@@ -334,7 +344,7 @@ async function main() {
         frameworkVersion: version,
         template: args.template,
         templateLabel: meta.label,
-        renderers: meta.renderers,
+        renderers: lockRenderersOf(meta),
         syncedAt: new Date().toISOString().slice(0, 10),
         source: 'h5-game-factory/framework/hgf',
     };

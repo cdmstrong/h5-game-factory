@@ -23,11 +23,29 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SOURCE = path.join(ROOT, 'framework', 'hgf');
 const VERSION_FILE = path.join(SOURCE, 'HGF_VERSION.txt');
 
-/** 不参与同步的东西：测试、tsconfig、编辑器缓存 */
-const EXCLUDE_PATTERNS = [/\.test\.ts$/, /^tsconfig\.json$/, /\.DS_Store$/, /^node_modules$/];
+/**
+ * 不参与同步的东西：测试、tsconfig、编辑器缓存、框架自述文档。
+ *
+ * `.md` 也排除：框架目录里的 README 是给改框架的人看的，
+ * 没必要在每个游戏项目里多一份拷贝。
+ */
+const EXCLUDE_PATTERNS = [
+    /\.test\.ts$/,
+    /^tsconfig\.json$/,
+    /\.DS_Store$/,
+    /^node_modules$/,
+    /\.md$/,
+];
 
-/** 框架里按渲染基座拆分的目录，模板按需保留 */
-const RENDERER_DIRS = ['render-phaser', 'render-three'];
+/**
+ * 框架里按渲染基座拆分的目录，模板按需保留。
+ *
+ * `ui-rex` 也算：它是 Phaser 形态专用的 RexUI 适配层占位目录，
+ * 不该出现在 Three / 零引擎模板里。之前它不在这份名单里，
+ * 于是 `new-game` 裁掉它、`hgf-sync` 又当"框架文件"补回来，
+ * 两个工具对同一个目录的认知不一致（表现为新项目首次 `--check` 必红）。
+ */
+const RENDERER_DIRS = ['render-phaser', 'render-three', 'render-babylon', 'ui-rex'];
 
 function parseArgs(argv) {
     const args = { target: null, check: false, all: false };
@@ -102,6 +120,32 @@ const OPTIONAL_FILES = {
     'ui-react/three-host.tsx': 'render-three',
 };
 
+/**
+ * 旧 lock 里可能存的是**引擎名**而不是目录名（`new-game.mjs` 曾经这么写，
+ * 结果过滤后得到空数组，新项目第一次同步就被删掉 `render-three`）。
+ * 这里做一层兼容映射，让老项目不会因为词汇不一致而丢目录。
+ */
+const LEGACY_RENDERER_ALIASES = {
+    phaser: ['render-phaser'],
+    three: ['render-three'],
+    react: ['ui-react'],
+    rex: ['ui-rex'],
+};
+
+function normalizeRendererIds(ids) {
+    const out = [];
+    for (const raw of ids) {
+        if (OPTIONAL_DIRS.includes(raw)) {
+            out.push(raw);
+            continue;
+        }
+        for (const dir of LEGACY_RENDERER_ALIASES[raw] ?? []) {
+            if (OPTIONAL_DIRS.includes(dir)) out.push(dir);
+        }
+    }
+    return [...new Set(out)];
+}
+
 async function detectRenderers(projectDir) {
     const frameworkDir = path.join(projectDir, 'src', 'framework', 'hgf');
     const lockPath = path.join(projectDir, 'hgf_lock.json');
@@ -110,7 +154,10 @@ async function detectRenderers(projectDir) {
         try {
             const lock = JSON.parse(await readFile(lockPath, 'utf8'));
             if (Array.isArray(lock.renderers)) {
-                return lock.renderers.filter((r) => OPTIONAL_DIRS.includes(r));
+                const normalized = normalizeRendererIds(lock.renderers);
+                // 空数组是合法声明（零引擎模板）；但"非空却全部无法识别"
+                // 说明 lock 写的是引擎名或拼错了，落到目录探测更安全。
+                if (lock.renderers.length === 0 || normalized.length > 0) return normalized;
             }
         } catch {
             /* 落到目录探测 */
@@ -201,10 +248,22 @@ async function syncOnce(projectDir, { check }) {
         await rm(path.join(target, rel), { force: true });
     }
 
-    // 模板不该有的渲染基座，同步后补删
-    for (const dir of RENDERER_DIRS) {
+    // 模板不该有的可选基座，同步后补删。
+    // 用 OPTIONAL_DIRS 而不是 RENDERER_DIRS：ui-react 同样是可选的
+    // （ui_flat 没有 React 依赖，就不该留 ui-react），
+    // 只遍历 RENDERER_DIRS 会让它永久残留并让 tsc 报 "Cannot find module 'react'"。
+    for (const dir of OPTIONAL_DIRS) {
         if (!keepRenderers.includes(dir)) {
             await rm(path.join(target, dir), { recursive: true, force: true });
+        }
+    }
+
+    // 基座目录内部、只服务某个基座的文件也要删（与 new-game 的 ENGINE_ONLY_FILES 对齐）。
+    // 漏掉这步时：ui_flat 被裁掉 render-three，ui-react/three-host.tsx 却被同步补回来，
+    // 它 import 的 ../render-three/three-runtime 已不存在，tsc 直接报错。
+    for (const [file, renderer] of Object.entries(OPTIONAL_FILES)) {
+        if (!keepRenderers.includes(renderer)) {
+            await rm(path.join(target, file), { force: true });
         }
     }
 

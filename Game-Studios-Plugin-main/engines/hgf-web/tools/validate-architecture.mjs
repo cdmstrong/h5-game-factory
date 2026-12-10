@@ -31,7 +31,7 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 const FORBIDDEN = {
     // 引擎与 UI 库：core/app/platform 永远不碰
-    engine: [/from ['"]phaser['"]/, /from ['"]three['"]/, /from ['"]phaser4-rex-plugins/, /from ['"]react/, /from ['"]react-dom/, /from ['"]zustand/, /from ['"]motion/, /from ['"]@tailwindcss/],
+    engine: [/from ['"]phaser['"]/, /from ['"]three['"]/, /from ['"]@babylonjs\//, /from ['"]phaser4-rex-plugins/, /from ['"]react/, /from ['"]react-dom/, /from ['"]zustand/, /from ['"]motion/, /from ['"]@tailwindcss/],
     // DOM API：framework 的 core/app 层必须是纯 TS
     dom: [/\bwindow\./, /\bdocument\./, /\blocalStorage\b/, /getElementById/],
 };
@@ -44,6 +44,7 @@ function layerOf(relPath) {
     if (/(^|\/)framework\/hgf\/app\//.test(norm)) return 'app';
     if (/(^|\/)framework\/hgf\/platform\//.test(norm)) return 'platform';
     if (/(^|\/)framework\/hgf\/render-three\//.test(norm)) return 'render-three';
+    if (/(^|\/)framework\/hgf\/render-babylon\//.test(norm)) return 'render-babylon';
     if (/(^|\/)framework\/hgf\/ui-react\//.test(norm)) return 'ui-react';
     if (/(^|\/)framework\/hgf\/render-phaser\//.test(norm)) return 'render-phaser';
     if (/(^|\/)framework\/hgf\/ui-rex\//.test(norm)) return 'ui-rex';
@@ -57,7 +58,8 @@ const ALLOWED = {
     app: ['core'],
     platform: ['core'],
     'render-three': ['core', 'app', 'platform'],
-    'ui-react': ['core', 'app', 'platform', 'render-three'],
+    'render-babylon': ['core', 'app', 'platform'],
+    'ui-react': ['core', 'app', 'platform', 'render-three', 'render-babylon'],
     'render-phaser': ['core', 'app', 'platform'],
     'ui-rex': ['core', 'app', 'platform'],
 };
@@ -77,9 +79,16 @@ async function collectSources(dir, projectRoot, out = []) {
 }
 
 /** 解析相对 import 的目标路径 */
-function resolveImport(fromFile, specifier) {
+/**
+ * 解析相对 import。
+ *
+ * `relPath` 是**相对项目根**的路径，所以必须先拼上 projectRoot 再 resolve；
+ * 直接对相对路径调用 path.resolve 会按进程 CWD 解析，
+ * 导致对"CWD 之外的项目"永远解析不到目标文件、规则 2 静默失效。
+ */
+function resolveImport(projectRoot, relPath, specifier) {
     if (!specifier.startsWith('.')) return null;
-    const resolved = path.resolve(path.dirname(fromFile), specifier);
+    const resolved = path.resolve(projectRoot, path.dirname(relPath), specifier);
     for (const ext of ['', '.ts', '.tsx', '/index.ts', '/index.tsx']) {
         const candidate = `${resolved}${ext}`;
         if (existsSync(candidate) && !candidate.endsWith('.d.ts') && statSync(candidate).isFile()) {
@@ -124,7 +133,7 @@ async function checkFile(relPath, projectRoot) {
     for (let i = 0; i < lines.length; i += 1) {
         const match = lines[i].match(/from\s+['"](\.[^'"]+)['"]/);
         if (!match) continue;
-        const resolved = resolveImport(relPath, match[1]);
+        const resolved = resolveImport(projectRoot, relPath, match[1]);
         if (!resolved) continue;
         const targetLayer = layerOf(path.relative(projectRoot, resolved));
         const allowed = ALLOWED[layer];
@@ -134,27 +143,52 @@ async function checkFile(relPath, projectRoot) {
     }
 
     // —— 规则 3：模板游戏代码不许绕过适配层
+    //
+    // 声明式：凡是带 hgf_lock.json 的项目，除框架拷贝、装配入口、类型声明、
+    // 以及 game/scene/（3D 场景本来就该碰引擎）之外，不许直接 import 引擎。
+    // 旧版按 projectName 硬编码，导致 three_wave / babylon_wave 从来没被覆盖。
     const norm = relPath.split(path.sep).join('/');
     const projectName = path.basename(projectRoot);
-    const isTemplate = projectName === 'three_ui' || projectName === 'ui_flat' || existsSync(path.join(projectRoot, 'hgf_lock.json'));
+    const isTemplate = existsSync(path.join(projectRoot, 'hgf_lock.json'))
+        || projectName === 'three_ui' || projectName === 'ui_flat';
     if (isTemplate) {
-        // 允许 import 引擎的位置：框架拷贝（适配层本身）+ 装配入口 + 类型声明
         const inFramework = norm.includes('framework/');
         const inAssembly = /^(src\/)?main\.(ts|tsx)$/.test(norm);
         const inTypes = /\.d\.ts$/.test(norm);
+        const inScene = norm.includes('game/scene/');
 
-        if (!inFramework && !inAssembly && !inTypes) {
-            if (projectName === 'three_ui' && /from ['"]three['"]/.test(content) && !norm.includes('game/scene/')) {
-                violations.push(`${relPath}  游戏代码直接 import three（3D 场景只在 game/scene/ 里碰引擎）`);
-            }
-            if (projectName === 'ui_flat' && /from ['"]phaser4-rex-plugins/.test(content) && !norm.includes('types')) {
-                violations.push(`${relPath}  直接 import phaser4-rex-plugins（必须走 scenes/rex-ui.ts 适配层）`);
+        if (!inFramework && !inAssembly && !inTypes && !inScene) {
+            const direct = ENGINE_IMPORT_PATTERNS.find(({ pattern }) => pattern.test(content));
+            if (direct) {
+                violations.push(`${relPath}  ${direct.message}`);
             }
         }
     }
 
     return violations;
 }
+
+/**
+ * 模板游戏代码里"绕过适配层"的直接引擎导入。
+ *
+ * 只禁两类真正会破坏分层的：
+ *   1. `three` / `@babylonjs/*` 出现在 `game/scene/` 之外
+ *      （3D 场景本来就该碰引擎，其它地方必须走框架的 render-* 适配层）
+ *   2. `phaser4-rex-plugins` 出现在 types 之外（必须走 scenes/rex-ui.ts）
+ *
+ * 不禁 `phaser` 本身：ui_flat 的 `src/scenes/` 与 `src/game/pages/` 是合法的
+ * Phaser 代码，`render-phaser` 目前只是占位目录。
+ */
+const ENGINE_IMPORT_PATTERNS = [
+    {
+        pattern: /from ['"](three|@babylonjs\/[^'"]+)['"]/,
+        message: '游戏代码直接 import 3D 引擎（只在 game/scene/ 里碰引擎）',
+    },
+    {
+        pattern: /from ['"]phaser4-rex-plugins/,
+        message: '直接 import phaser4-rex-plugins（必须走 scenes/rex-ui.ts 适配层）',
+    },
+];
 
 async function checkProject(projectRoot, label) {
     const violations = [];

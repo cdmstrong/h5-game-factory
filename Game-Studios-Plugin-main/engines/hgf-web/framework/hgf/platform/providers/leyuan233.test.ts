@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { LeyuanAds, LeyuanIap } from './leyuan233';
+import { extractPayCode, isAdSupportPayload, LeyuanAds, LeyuanIap, normalizeAdResult } from './leyuan233';
 import { RewardGate } from '../ads';
 import { deliverOnce, IAP_RESULT, type DeliveryLedger } from '../iap';
 
@@ -64,6 +64,26 @@ describe('LeyuanAds · 真实 showAd 状态语义', () => {
     it('容器没预置 SDK 时 isAvailable=false（页面不画入口）', () => {
         const ads = new LeyuanAds();
         expect(ads.isAvailable()).toBe(false);
+    });
+
+    it('probe 读官方 { code: 0, data: 1 } → 支持（回归：data 是数字不是 status）', async () => {
+        const ads = new LeyuanAds();
+        (window as unknown as Global).MetaH5Ad = {
+            showAd: () => undefined,
+            isAdSupport: (_adType: number, cb: (raw: unknown) => void) =>
+                cb({ adType: 1, code: 0, message: 'success', data: 1 }),
+        };
+        await expect(ads.probe()).resolves.toBe(true);
+        expect(ads.getDiagnostics().probeResult).toBe(true);
+    });
+
+    it('probe 读 { code: 0, data: 0 } → 不支持', async () => {
+        const ads = new LeyuanAds();
+        (window as unknown as Global).MetaH5Ad = {
+            showAd: () => undefined,
+            isAdSupport: (_adType: number, cb: (raw: unknown) => void) => cb({ code: 0, data: 0 }),
+        };
+        await expect(ads.probe()).resolves.toBe(false);
     });
 
     it('RewardGate 幂等：同一请求重复 close 不重复发奖', () => {
@@ -147,5 +167,58 @@ describe('LeyuanIap · H5MetaApi + payInfo', () => {
         const iap = new LeyuanIap({ appKey: 'ak', cpId: 'cp' });
         iap.setCatalog([{ id: 'p', name: 'P', priceFen: 100 }]);
         expect((await iap.purchase('p')).resultCode).toBe(9);
+    });
+
+    it('pay 返回 { response: "{\\"code\\":0}" } → success（真机桥外壳）', async () => {
+        withIap(async () => ({ response: '{"code":0}' }));
+        const iap = new LeyuanIap({ appKey: 'ak', cpId: 'cp' });
+        iap.setCatalog([{ id: 'p', name: 'P', priceFen: 100 }]);
+        expect((await iap.purchase('p')).resultCode).toBe(0);
+    });
+});
+
+describe('Leyuan 官方回包结构', () => {
+    it('isAdSupport { code: 0, data: 1 } → 支持', () => {
+        expect(isAdSupportPayload({ adType: 1, code: 0, message: 'success', data: 1 })).toBe(true);
+    });
+
+    it('isAdSupport { code: 0, data: true } → 支持', () => {
+        expect(isAdSupportPayload({ code: 0, data: true })).toBe(true);
+    });
+
+    it('isAdSupport response 外壳 → 支持', () => {
+        expect(isAdSupportPayload({ response: '{"code":0,"data":1}' })).toBe(true);
+    });
+
+    it('isAdSupport { code: 0, data: 0 } → 不支持', () => {
+        expect(isAdSupportPayload({ code: 0, data: 0 })).toBe(false);
+    });
+
+    it('showAd { data: { status: 4 } } → 奖励态', () => {
+        const normalized = normalizeAdResult({ adType: 1, code: 0, data: { status: 4 } });
+        expect(normalized.isRewarded).toBe(true);
+    });
+
+    it('showAd { data: 4 }（数字 data）→ 奖励态', () => {
+        expect(normalizeAdResult({ code: 0, data: 4 }).isRewarded).toBe(true);
+    });
+
+    it('showAd 数字 4 → 奖励态', () => {
+        expect(normalizeAdResult(4).isRewarded).toBe(true);
+    });
+
+    it('showAd response 外壳 → 奖励态', () => {
+        const normalized = normalizeAdResult({ response: '{"code":0,"data":{"status":4}}' });
+        expect(normalized.isRewarded).toBe(true);
+    });
+
+    it('showAd data.status=0/3 → 过程态，不奖励', () => {
+        expect(normalizeAdResult({ code: 0, data: { status: 0 } }).isRewarded).toBe(false);
+        expect(normalizeAdResult({ code: 0, data: { status: 3 } }).isRewarded).toBe(false);
+    });
+
+    it('extractPayCode 字符串 "0" 仍按未知 → 8', () => {
+        expect(extractPayCode('0')).toBe(8);
+        expect(extractPayCode({ code: '0' })).toBe(8);
     });
 });
