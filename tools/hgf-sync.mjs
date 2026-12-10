@@ -23,8 +23,19 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SOURCE = path.join(ROOT, 'framework', 'hgf');
 const VERSION_FILE = path.join(SOURCE, 'HGF_VERSION.txt');
 
-/** 不参与同步的东西：测试、tsconfig、编辑器缓存 */
-const EXCLUDE_PATTERNS = [/\.test\.ts$/, /^tsconfig\.json$/, /\.DS_Store$/, /^node_modules$/];
+/**
+ * 不参与同步的东西：测试、tsconfig、编辑器缓存、框架自述文档。
+ *
+ * `.md` 也排除：框架目录里的 README 是给改框架的人看的，
+ * 没必要在每个游戏项目里多一份拷贝。
+ */
+const EXCLUDE_PATTERNS = [
+    /\.test\.ts$/,
+    /^tsconfig\.json$/,
+    /\.DS_Store$/,
+    /^node_modules$/,
+    /\.md$/,
+];
 
 /**
  * 框架里按渲染基座拆分的目录，模板按需保留。
